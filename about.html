@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="cosmosex-shared.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us | COS-MOS EX – Cosmic Orbital Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Exo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #050914;
+      --bg-panel: #0D162B;
+      --bg-card: #121E38;
+      --cyan: #00D4FF;
+      --blue: #3B82F6;
+      --emerald: #10B981;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: rgba(0, 212, 255, 0.22);
+      --font-title: 'Audiowide', 'Orbitron', sans-serif;
+      --font-display: 'Orbitron', sans-serif;
+      --font-sub: 'Exo 2', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-void); color: var(--text-main); font-family: var(--font-body); line-height: 1.68; }
+
+    header {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(5, 9, 20, 0.96); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+    .top-right-nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .top-right-nav a { color: var(--text-main); text-decoration: none; font-family: var(--font-sub); font-size: 14px; font-weight: 700; letter-spacing: 0.03em; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+    .top-right-nav a:hover { color: var(--cyan); background: rgba(0, 212, 255, 0.08); }
+    .top-right-nav a.active-page { color: var(--cyan); border-bottom: 2px solid var(--cyan); border-radius: 6px 6px 0 0; }
+    .top-right-nav a.nav-portal-pill { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #030712; font-weight: 800; padding: 7px 14px; border-radius: 8px; }
+    .top-right-nav a.nav-admin-pill { border: 1px solid rgba(0, 212, 255, 0.45); color: var(--cyan); padding: 6px 12px; border-radius: 8px; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 54px 24px; }
+    .page-title {
+      font-family: var(--font-title);
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 28px rgba(0, 212, 255, 0.25);
+      margin-top: 6px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; margin-top: 28px; }
+    .panel-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+    .notice-box {
+      background: rgba(0, 212, 255, 0.08); border-left: 3px solid var(--cyan);
+      padding: 16px; border-radius: 8px; margin: 18px 0; font-size: 14px;
+    }
+    .roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 32px; }
+    .phase-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .social-tile {
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+      padding: 12px 14px; text-decoration: none; color: var(--text-main);
+    }
+    .social-tile:hover { border-color: var(--cyan); }
+
+    .nasa-style-footer { background: #02040A; color: var(--text-main); padding: 56px 28px 30px; border-top: 1px solid var(--border); margin-top: 40px; }
+    .nasa-footer-grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1.15fr; gap: 32px; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .footer-col { display: flex; flex-direction: column; gap: 12px; }
+    .footer-col a { color: #E2E8F0; text-decoration: none; font-size: 14px; }
+    .footer-col a:hover { color: var(--cyan); text-decoration: underline; }
+    .social-circle-btn { width: 36px; height: 36px; border-radius: 50%; background: #162038; border: 1px solid rgba(255,255,255,0.14); color: #F8FAFC; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 700; font-size: 13px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } .nasa-footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .nasa-footer-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<div id="cosmosex-header"></div>
+
+  <main class="container">
+    <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan); letter-spacing:0.15em;">ORGANIZATIONAL OVERVIEW &amp; TRANSPARENCY</div>
+    <h1 class="page-title">ABOUT COS-MOS EX</h1>
+
+    <div class="grid-2">
+      <div class="panel-card">
+        <h2 style="font-family:var(--font-sub); font-weight:800; font-size:22px; color:var(--cyan); margin-bottom:12px;">Cosmic Orbital Systems – Modular Space Exploration</h2>
+        <p style="color:var(--text-muted); font-size:15px;">
+          <strong>COS-MOS EX</strong> is an emerging space exploration, orbital systems, and aerospace education initiative dedicated to uniting curious learners, mission planners, and future engineers around real spaceflight science.
+        </p>
+        <div class="notice-box">
+          <strong>Honest Stage Disclosure (Phase 0):</strong> COS-MOS EX is a brand-new initiative. At this stage, we operate strictly as a digital platform—we do <strong>not</strong> yet have physical buildings, laboratories, or launch hardware. Our mission today is building the knowledge base, Space Academy curriculum, and crew network that will power future engineering phases.
+        </div>
+        <p style="color:var(--text-muted); font-size:14.5px;">
+          Whether you are a student exploring astronomy for the first time or a dedicated systems planner, you can join our <a href="member.html" style="color:var(--cyan);">Membership Portal</a> and contribute directly to <a href="news.html" style="color:var(--cyan);">News from COS-MOS EX</a>.
+        </p>
+      </div>
+
+      <div class="panel-card">
+        <h2 style="font-family:var(--font-sub); font-weight:800; font-size:20px; margin-bottom:14px;">Official Contact &amp; Social Channels</h2>
+        <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px;">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);">OFFICIAL TELEPHONE / WHATSAPP</div>
+          <div style="font-family:var(--font-display); font-size:22px; font-weight:700; margin-top:4px;">0141212913</div>
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-top:10px;">ADMINISTRATION &amp; SUPPORT EMAIL</div>
+          <div style="font-family:var(--font-mono); font-size:12.5px; color:var(--text-main); word-break:break-all;">lucas.nawakan@mpesafoundationacademy.ac.ke</div>
+        </div>
+
+        <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">VERIFIED SOCIAL MEDIA ACCOUNTS</div>
+        <div class="social-row">
+          <a href="https://youtube.com/@COS-MOSEX" target="_blank" rel="noopener" class="social-tile">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--cyan);">YOUTUBE</div>
+            <div style="font-weight:700;">@COS-MOSEX</div>
+          </a>
+          <a href="https://instagram.com/cosmosex" target="_blank" rel="noopener" class="social-tile">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--cyan);">INSTAGRAM</div>
+            <div style="font-weight:700;">@cosmosex</div>
+          </a>
+          <a href="https://facebook.com/cosmosex" target="_blank" rel="noopener" class="social-tile">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--cyan);">FACEBOOK</div>
+            <div style="font-weight:700;">COS-MOS EX</div>
+          </a>
+          <a href="https://x.com/COSMOSEX" target="_blank" rel="noopener" class="social-tile">
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--cyan);">X (TWITTER)</div>
+            <div style="font-weight:700;">@COSMOSEX</div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:44px;">
+      <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);">LONG-TERM TRAJECTORY</div>
+      <h2 style="font-family:var(--font-title); font-size:22px; font-weight:400; margin-top:4px;">COS-MOS EX DEVELOPMENT ROADMAP</h2>
+      <div class="roadmap-grid">
+        <div class="phase-box" style="border-color:var(--cyan);">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--emerald);">● ACTIVE NOW — PHASE 0</div>
+          <h3 style="font-family:var(--font-sub); font-weight:700; font-size:17px; margin:6px 0;">Digital Foundation &amp; Crew</h3>
+          <p style="font-size:13px; color:var(--text-muted);">Launching the web platform, Space Academy curriculum, live NASA/SpaceX telemetry feeds, and crew network.</p>
+        </div>
+        <div class="phase-box">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);">PHASE 1 // SIMULATION</div>
+          <h3 style="font-family:var(--font-sub); font-weight:700; font-size:17px; margin:6px 0;">Systems Engineering &amp; CAD</h3>
+          <p style="font-size:13px; color:var(--text-muted);">Collaborative orbital mission modeling, CubeSat payload studies, and open aerospace design workshops.</p>
+        </div>
+        <div class="phase-box">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);">PHASE 2 // HARDWARE LABS</div>
+          <h3 style="font-family:var(--font-sub); font-weight:700; font-size:17px; margin:6px 0;">Ground Testing &amp; Facilities</h3>
+          <p style="font-size:13px; color:var(--text-muted);">Establishing physical engineering workspaces, avionics test benches, and high-altitude experimental flights.</p>
+        </div>
+        <div class="phase-box">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);">PHASE 3 // ORBITAL</div>
+          <h3 style="font-family:var(--font-sub); font-weight:700; font-size:17px; margin:6px 0;">Modular Orbital Systems</h3>
+          <p style="font-size:13px; color:var(--text-muted);">Deploying standardized modular orbital hardware and research payloads in partnership with launch providers.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="nasa-style-footer">
+    <div class="nasa-footer-grid">
+      <div>
+        <h3 style="font-family:var(--font-sub); font-weight:800; font-size:20px; margin-bottom:10px;">Cosmic Orbital Systems – Modular Space Exploration</h3>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">Building our digital foundation, space academy, and mission crew community from the ground up.</p>
+        <a href="member.html" style="color:var(--cyan); text-decoration:none; font-weight:700;">Join Us →</a>
+      </div>
+      <div class="footer-col">
+        <a href="index.html">Home</a>
+        <a href="news.html">News from COS-MOS EX</a>
+        <a href="academy.html">Space Academy</a>
+      </div>
+      <div class="footer-col">
+        <a href="about.html">About Us</a>
+        <a href="member.html">Membership Portal</a>
+        <a href="admin.html">Admin Command</a>
+      </div>
+      <div class="footer-col">
+        <a href="https://www.nasa.gov" target="_blank" rel="noopener">NASA.gov ↗</a>
+        <a href="https://www.spacex.com" target="_blank" rel="noopener">SpaceX.com ↗</a>
+      </div>
+      <div>
+        <div style="font-family:var(--font-sub); font-weight:700; font-size:14px; color:var(--text-muted); margin-bottom:12px;">Follow COS-MOS EX</div>
+        <div style="display:flex; gap:10px; margin-bottom:14px;">
+          <a href="https://youtube.com/@COS-MOSEX" target="_blank" rel="noopener" class="social-circle-btn">YT</a>
+          <a href="https://instagram.com/cosmosex" target="_blank" rel="noopener" class="social-circle-btn">IG</a>
+          <a href="https://facebook.com/cosmosex" target="_blank" rel="noopener" class="social-circle-btn">FB</a>
+          <a href="https://x.com/COSMOSEX" target="_blank" rel="noopener" class="social-circle-btn">X</a>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--cyan);">Tel: 0141212913</div>
+      </div>
+    </div>
+    <div style="max-width:1280px; margin:20px auto 0; font-size:12.5px; color:var(--text-muted);">
+      &copy; 2026 COS-MOS EX (Cosmic Orbital Systems – Modular Space Exploration). All Rights Reserved.
+    </div>
+  </footer>
+
+</body>
+</html>

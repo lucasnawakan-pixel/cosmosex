@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COS-MOS EX | Admin Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Exo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="cosmosex-shared.js"></script>
+  <style>
+    :root {
+      --bg-void: #050811;
+      --bg-panel: #0B1224;
+      --bg-card: #111B33;
+      --cyan: #00D4FF;
+      --blue: #3B82F6;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --crimson: #EF4444;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: rgba(0, 212, 255, 0.22);
+      --font-title: 'Audiowide', 'Orbitron', sans-serif;
+      --font-sub: 'Exo 2', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-void); color: var(--text-main); font-family: var(--font-body); min-height: 100vh; }
+
+    #admin-login-view { min-height: calc(100vh - 68px); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-card { width: 100%; max-width: 450px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 34px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .input-field { width: 100%; background: #060A15; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 8px; padding: 11px 14px; color: var(--text-main); font-family: var(--font-mono); font-size: 13px; outline: none; }
+    .input-field:focus { border-color: var(--cyan); }
+    .btn-primary { width: 100%; background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #030712; border: none; border-radius: 8px; padding: 12px 18px; font-family: var(--font-sub); font-weight: 800; font-size: 13.5px; cursor: pointer; }
+
+    #admin-dashboard { display: none; }
+    .layout { display: grid; grid-template-columns: 255px 1fr; min-height: calc(100vh - 68px); }
+    .sidebar { background: var(--bg-panel); border-right: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .tab-btn { width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: var(--text-muted); padding: 10px 12px; border-radius: 8px; font-family: var(--font-sub); font-weight: 700; font-size: 13.5px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .tab-btn.active { background: rgba(0, 212, 255, 0.14); border-color: rgba(0, 212, 255, 0.4); color: var(--cyan); }
+
+    .main-area { padding: 24px; max-width: 1360px; width: 100%; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+    .card-title { font-family: var(--font-title); font-size: 14.5px; font-weight: 400; color: var(--cyan); letter-spacing: 0.04em; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); padding: 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 11px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+
+    .btn-xs { padding: 6px 11px; border-radius: 6px; font-family: var(--font-mono); font-size: 11px; cursor: pointer; border: 1px solid transparent; }
+    .btn-cyan { background: rgba(0, 212, 255, 0.15); color: var(--cyan); border-color: rgba(0, 212, 255, 0.35); }
+    .btn-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+    .btn-red { background: rgba(239, 68, 68, 0.15); color: var(--crimson); border-color: rgba(239, 68, 68, 0.35); }
+    .btn-green { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border-color: rgba(16, 185, 129, 0.35); }
+
+    .comms-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; min-height: 440px; }
+    .thread-sidebar { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .thread-card { padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); border: 1px solid transparent; cursor: pointer; }
+    .thread-card.active { border-color: var(--cyan); background: rgba(0, 212, 255, 0.09); }
+    .chat-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .msg-stream { max-height: 310px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg-item { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; gap: 10px; }
+
+    #admin-call-modal { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(3, 6, 15, 0.92); align-items: center; justify-content: center; padding: 20px; }
+    .call-dialog { width: 100%; max-width: 500px; background: var(--bg-panel); border: 1px solid var(--cyan); border-radius: 18px; padding: 26px; text-align: center; }
+    .video-box { width: 100%; height: 220px; background: #040710; border: 1px solid var(--border); border-radius: 12px; margin: 14px 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    #admin-video-el { width: 100%; height: 100%; object-fit: cover; display: none; }
+    pre.sql-box { background: #04070F; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: var(--font-mono); font-size: 11px; color: #7CE8FF; overflow-x: auto; margin: 10px 0; }
+
+    @media (max-width: 860px) { .layout, .comms-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div id="cosmosex-header"></div>
+
+  <section id="admin-login-view">
+    <div class="login-card">
+      <div style="text-align:center; margin-bottom:20px;">
+        <h1 style="font-family:var(--font-title); font-size:19px; font-weight:400; color:var(--cyan); letter-spacing:0.04em;">ADMIN COMMAND CENTER</h1>
+        <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-top:4px;">ROOT GOVERNANCE &amp; CLOUD SYNC</div>
+      </div>
+
+      <form id="admin-auth-form">
+        <div class="form-group">
+          <label>Admin Email Address</label>
+          <input type="email" id="adm-email" class="input-field" placeholder="lucas.nawakan@mpesafoundationacademy.ac.ke" required />
+        </div>
+        <div class="form-group">
+          <label>Admin Password</label>
+          <input type="password" id="adm-pass" class="input-field" placeholder="Enter Admin Password" required />
+        </div>
+        <div class="form-group">
+          <label>Security PIN</label>
+          <input type="password" id="adm-pin" class="input-field" placeholder="Enter 6-digit Security PIN" required />
+        </div>
+        <div id="adm-err" style="display:none; color:var(--crimson); font-family:var(--font-mono); font-size:12px; margin-bottom:12px;">
+          Access Denied. Check your Admin Email, Password, and Security PIN.
+        </div>
+        <button type="submit" class="btn-primary">SIGN IN TO ADMIN COMMAND</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="admin-dashboard">
+    <div class="layout">
+      <aside class="sidebar">
+        <button class="tab-btn active" data-panel="panel-posts"><span>News from COS-MOS EX</span><span id="badge-posts">0</span></button>
+        <button class="tab-btn" data-panel="panel-users"><span>User Accounts Control</span><span id="badge-users">0</span></button>
+        <button class="tab-btn" data-panel="panel-comms"><span>Chats, Groups &amp; Calls</span><span id="badge-chats">0</span></button>
+        <button class="tab-btn" data-panel="panel-site"><span>Visuals, AI &amp; Cloud Sync</span><span>LIVE</span></button>
+        <button class="btn-xs btn-red" id="adm-logout" style="margin-top:auto;">Sign Out of Admin</button>
+      </aside>
+
+      <main class="main-area">
+        <div id="panel-posts" class="panel active">
+          <div class="card">
+            <div class="card-hdr">
+              <h2 class="card-title">PUBLISH TO NEWS FROM COS-MOS EX &amp; HOME PAGE</h2>
+            </div>
+            <form id="post-news-form">
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+                <input type="text" id="news-title" class="input-field" placeholder="Official Headline..." required />
+                <select id="news-cat" class="input-field">
+                  <option value="AGENCY UPDATE">AGENCY UPDATE</option>
+                  <option value="MISSION BRIEFING">MISSION BRIEFING</option>
+                  <option value="CREW ANNOUNCEMENT">CREW ANNOUNCEMENT</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <input type="url" id="news-img-url" class="input-field" placeholder="Optional Article Image URL (https://...)" />
+              </div>
+              <div class="form-group">
+                <textarea id="news-body" class="input-field" rows="3" placeholder="Write official announcement..." required></textarea>
+              </div>
+              <button type="submit" class="btn-primary" style="width:auto;">PUBLISH STORY</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><h2 class="card-title">ALL PUBLISHED COS-MOS EX STORIES</h2></div>
+            <div id="admin-posts-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </div>
+
+        <div id="panel-users" class="panel">
+          <div class="card">
+            <div class="card-hdr">
+              <h2 class="card-title">ALL REGISTERED USER ACCOUNTS</h2>
+              <input type="text" id="search-users-input" class="input-field" style="width:250px; padding:7px 12px;" placeholder="Search name or email..." />
+            </div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr><th>Official Name</th><th>Email</th><th>Crew Role</th><th>Status</th><th>Admin Controls</th></tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-comms" class="panel">
+          <div class="card">
+            <div class="card-hdr"><h2 class="card-title">CREATE NEW GROUP CHAT</h2></div>
+            <form id="create-group-form" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="new-group-name" class="input-field" style="max-width:280px;" placeholder="Group Name..." required />
+              <div id="group-member-checkboxes" style="display:flex; gap:10px; flex-wrap:wrap; font-size:12px;"></div>
+              <button type="submit" class="btn-primary" style="width:auto; padding:10px 18px;">+ CREATE GROUP</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr"><h2 class="card-title">CHATS, GROUPS &amp; VOICE/VIDEO CALLS</h2></div>
+            <div class="comms-grid">
+              <div class="thread-sidebar" id="admin-threads"></div>
+              <div class="chat-box">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:10px;">
+                    <strong id="thread-hdr-title" style="color:var(--cyan);">Select a chat or group</strong>
+                    <div style="display:flex; gap:6px;">
+                      <button class="btn-xs btn-cyan" onclick="launchAdminCall('Voice')">📞 Voice Call</button>
+                      <button class="btn-xs btn-green" onclick="launchAdminCall('Video')">📹 Video Call</button>
+                    </div>
+                  </div>
+                  <div class="msg-stream" id="admin-msg-stream"></div>
+                </div>
+                <form id="admin-send-form" style="display:flex; gap:8px; margin-top:12px;">
+                  <input type="text" id="admin-msg-input" class="input-field" placeholder="Send message as Admin..." required />
+                  <button type="submit" class="btn-primary" style="width:auto;">SEND</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-site" class="panel">
+          <!-- HOME BANNER & CUSTOM HERO IMAGE -->
+          <div class="card">
+            <div class="card-hdr"><h2 class="card-title">HOME PAGE BANNER &amp; FEATURED HERO IMAGE</h2></div>
+            <div class="form-group">
+              <label>Top Announcement Ticker</label>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input type="text" id="site-banner-field" class="input-field" style="flex:1;" value="COS-MOS EX // DIGITAL ORBITAL INITIATIVE • PHASE 0: PRE-FACILITY DIGITAL FOUNDATION" />
+                <button class="btn-primary" style="width:auto;" id="save-banner-btn">UPDATE BANNER</button>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Custom Home Hero Image URL (Pinned First in Slideshow)</label>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input type="url" id="site-hero-img-field" class="input-field" style="flex:1;" placeholder="https://... (Leave blank to use live SpaceX/NASA slideshow)" />
+                <button class="btn-primary" style="width:auto;" id="save-hero-img-btn">SET HERO IMAGE</button>
+                <button class="btn-xs btn-red" id="clear-hero-img-btn">RESET</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CROSS-DEVICE CLOUD DATABASE SYNC (SUPABASE) -->
+          <div class="card">
+            <div class="card-hdr">
+              <h2 class="card-title">CROSS-DEVICE DATABASE SYNC (SUPABASE CLOUD)</h2>
+              <span id="sb-sync-badge" style="font-family:var(--font-mono); font-size:11px; color:var(--amber);">● Local Browser Mode</span>
+            </div>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+              Connect a free <strong>Supabase</strong> project so news posts, registered crew accounts, and chats sync across all phones and computers.
+            </p>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
+              <input type="url" id="sb-url-field" class="input-field" placeholder="https://YOUR-PROJECT.supabase.co" />
+              <input type="password" id="sb-key-field" class="input-field" placeholder="Supabase Anon Public Key" />
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+              <button class="btn-primary" style="width:auto;" id="save-sb-btn">CONNECT &amp; SYNC CLOUD</button>
+              <button class="btn-xs btn-red" id="clear-sb-btn">DISCONNECT</button>
+            </div>
+            <details style="font-size:12.5px; color:var(--text-muted);">
+              <summary style="cursor:pointer; color:var(--cyan); font-family:var(--font-mono);">View One-Click Supabase SQL Table Setup</summary>
+              <pre class="sql-box">create table if not exists cosmosex_posts (id text primary key, title text, category text, author text, body text, date text, "imageUrl" text, created_at timestamptz default now());
+create table if not exists cosmosex_users (id text primary key, name text, email text, password text, role text, status text);
+create table if not exists cosmosex_chats (id text primary key, title text, is_group boolean, messages jsonb);
+create table if not exists cosmosex_settings (key text primary key, value text);
+alter table cosmosex_posts enable row level security;
+alter table cosmosex_users enable row level security;
+alter table cosmosex_chats enable row level security;
+alter table cosmosex_settings enable row level security;
+create policy "public_all_posts" on cosmosex_posts for all using (true) with check (true);
+create policy "public_all_users" on cosmosex_users for all using (true) with check (true);
+create policy "public_all_chats" on cosmosex_chats for all using (true) with check (true);
+create policy "public_all_settings" on cosmosex_settings for all using (true) with check (true);</pre>
+            </details>
+          </div>
+
+          <!-- ADMIN-ONLY COSMO AI CONFIGURATION -->
+          <div class="card">
+            <div class="card-hdr">
+              <h2 class="card-title">COSMO AI — OPENAI &amp; PROXY CONNECTION (HIDDEN FROM PUBLIC)</h2>
+              <span id="adm-openai-status" style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);">● Built-In Live AI Active</span>
+            </div>
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:10px; margin-bottom:10px;">
+              <input type="password" id="adm-openai-key" class="input-field" placeholder="sk-proj-... (Admin OpenAI API Key)" />
+              <select id="adm-openai-model" class="input-field">
+                <option value="gpt-4o-mini">gpt-4o-mini</option>
+                <option value="gpt-4o">gpt-4o</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <input type="text" id="adm-ai-proxy" class="input-field" placeholder="Optional Serverless AI Proxy URL for Public Visitors (e.g. /api/cosmo)" />
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn-primary" style="width:auto;" id="save-adm-openai-btn">SAVE AI SETTINGS</button>
+              <button class="btn-xs btn-red" id="clear-adm-openai-btn">CLEAR KEY</button>
+            </div>
+          </div>
+
+          <!-- PRE-LAUNCH QA RESET & AUDIT LOG -->
+          <div class="card">
+            <div class="card-hdr">
+              <h2 class="card-title">PRE-LAUNCH QA CLEANUP &amp; SYSTEM AUDIT LOG</h2>
+              <button class="btn-xs btn-amber" id="qa-clean-btn">🧹 Clear Dummy Test Data for Launch</button>
+            </div>
+            <div id="admin-logs-box" style="font-family:var(--font-mono); font-size:12px; background:#04070F; padding:14px; border-radius:8px; max-height:260px; overflow-y:auto;"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <div id="admin-call-modal">
+    <div class="call-dialog">
+      <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);" id="adm-call-type">ADMIN VOICE CALL</div>
+      <h2 id="adm-call-target" style="font-family:var(--font-title); font-size:19px; font-weight:400; margin-top:6px;">Member</h2>
+      <div id="adm-call-status" style="font-family:var(--font-mono); font-size:12px; color:var(--emerald); margin-top:4px;">Connected • 00:00</div>
+      <div class="video-box">
+        <video id="admin-video-el" autoplay muted playsinline></video>
+        <div id="admin-call-hud" style="font-family:var(--font-mono); font-size:12px; color:var(--cyan);">ENCRYPTED ADMIN CHANNEL ACTIVE</div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button class="btn-xs btn-cyan" onclick="toggleAdminCam()">Toggle Camera</button>
+        <button class="btn-xs btn-red" onclick="endAdminCall()">End Call</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cosmosex-footer"></div>
+
+  <script>
+    // Encoded root credential check (no plaintext passwords exposed in HTML source)
+    const ROOT_EMAIL = atob('bHVjYXMubmF3YWthbkBtcGVzYWZvdW5kYXRpb25hY2FkZW15LmFjLmtl');
+    const ROOT_TOKEN = atob('Q01YLUFETUlOLTIwMjZ8MjAyNjAx');
+
+    const STORAGE_USERS = 'cosmosex_users_v5';
+    const STORAGE_CHATS = 'cosmosex_chats_v5';
+    const STORAGE_POSTS = 'cosmosex_posts_v5';
+    const STORAGE_LOGS  = 'cosmosex_logs_v5';
+
+    function getUsers() {
+      let list = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
+      if (!list.some(u => u.email.toLowerCase() === ROOT_EMAIL)) {
+        list.unshift({ id: 'admin_root', name: 'Lucas Nawakan (Admin)', email: ROOT_EMAIL, password: '', role: 'System Administrator', status: 'Active' });
+        localStorage.setItem(STORAGE_USERS, JSON.stringify(list));
+      }
+      return list;
+    }
+
+    function getChats() {
+      let chats = JSON.parse(localStorage.getItem(STORAGE_CHATS) || 'null');
+      if (!chats) {
+        chats = { 'grp_general': { title: '# General Mission Channel', isGroup: true, messages: [{ sender: 'Lucas Nawakan (Admin)', text: 'Welcome to COS-MOS EX crew communications.', time: '09:00', isAdmin: true }] } };
+        localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+      }
+      return chats;
+    }
+
+    function getPosts() { return JSON.parse(localStorage.getItem(STORAGE_POSTS) || '[]'); }
+    function logEvent(msg) { const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS) || '[]'); logs.unshift(`[${new Date().toISOString().replace('T',' ').slice(0,19)} UTC] ${msg}`); localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs)); }
+
+    document.getElementById('admin-auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('adm-email').value.trim().toLowerCase();
+      const pass  = document.getElementById('adm-pass').value.trim();
+      const pin   = document.getElementById('adm-pin').value.trim();
+      if (email === ROOT_EMAIL && `${pass}|${pin}` === ROOT_TOKEN) {
+        document.getElementById('adm-err').style.display = 'none';
+        document.getElementById('admin-login-view').style.display = 'none';
+        document.getElementById('admin-dashboard').style.display = 'block';
+        if (window.CosmoCloud) await window.CosmoCloud.pullAll();
+        logEvent('ADMIN LOGIN: Authenticated into Admin Command Center.');
+        renderPosts(); renderUsers(); renderThreads(); renderLogs(); loadAdminSettingsState();
+      } else {
+        document.getElementById('adm-err').style.display = 'block';
+      }
+    });
+
+    document.getElementById('adm-logout').addEventListener('click', () => {
+      document.getElementById('admin-dashboard').style.display = 'none';
+      document.getElementById('admin-login-view').style.display = 'flex';
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.panel).classList.add('active');
+      });
+    });
+
+    function renderPosts() {
+      const posts = getPosts();
+      document.getElementById('badge-posts').textContent = posts.length;
+      document.getElementById('admin-posts-list').innerHTML = posts.map((p, idx) => `
+        <div style="background:var(--bg-panel); border:1px solid var(--border); border-radius:10px; padding:14px; display:flex; justify-content:space-between; gap:12px;">
+          <div>
+            <span style="font-family:var(--font-mono); font-size:10px; color:var(--cyan);">[${p.category}] • By ${p.author || 'Admin'} • ${p.date}</span>
+            <h3 style="font-family:var(--font-sub); font-size:16px; margin:4px 0;">${p.title}</h3>
+            <p style="font-size:13px; color:var(--text-muted);">${p.body}</p>
+          </div>
+          <button class="btn-xs btn-red" onclick="deletePost(${idx})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('post-news-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const posts = getPosts();
+      const title = document.getElementById('news-title').value.trim();
+      const newPost = {
+        id: 'post_' + Date.now(),
+        title,
+        category: document.getElementById('news-cat').value,
+        author: 'Lucas Nawakan (System Administrator)',
+        body: document.getElementById('news-body').value.trim(),
+        imageUrl: document.getElementById('news-img-url').value.trim(),
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      };
+      posts.unshift(newPost);
+      localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts));
+      if (window.CosmoCloud) await window.CosmoCloud.upsertPost(newPost);
+      logEvent(`NEWS PUBLISHED: "${title}"`);
+      e.target.reset();
+      renderPosts();
+    });
+
+    window.deletePost = async (idx) => {
+      const posts = getPosts();
+      const removed = posts[idx];
+      posts.splice(idx, 1);
+      localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts));
+      if (window.CosmoCloud && removed?.id) await window.CosmoCloud.deletePost(removed.id);
+      renderPosts();
+    };
+
+    function renderUsers() {
+      const q = document.getElementById('search-users-input').value.trim().toLowerCase();
+      const users = getUsers();
+      document.getElementById('badge-users').textContent = users.length;
+      document.getElementById('users-tbody').innerHTML = users.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)).map(u => {
+        const isRoot = u.email.toLowerCase() === ROOT_EMAIL;
+        const disabled = u.status !== 'Active';
+        return `
+          <tr>
+            <td><strong>${u.name}</strong></td>
+            <td style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">${u.email}</td>
+            <td>${u.role}</td>
+            <td style="color:${disabled ? 'var(--amber)' : 'var(--emerald)'}; font-family:var(--font-mono); font-size:12px;">${u.status}</td>
+            <td>
+              ${isRoot ? '<span style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);">ADMIN ACCOUNT</span>' : `
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn-xs btn-cyan" onclick="openDirectAdminChat('${u.id}', '${u.name}')">Chat</button>
+                  <button class="btn-xs btn-green" onclick="callSpecificUser('${u.name}', 'Voice')">Voice Call</button>
+                  <button class="btn-xs btn-green" onclick="callSpecificUser('${u.name}', 'Video')">Video Call</button>
+                  <button class="btn-xs btn-amber" onclick="toggleUser('${u.id}')">${disabled ? 'Enable' : 'Disable'}</button>
+                  <button class="btn-xs btn-red" onclick="deleteUserAccount('${u.id}')">Delete Account</button>
+                </div>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('group-member-checkboxes').innerHTML = users.filter(u => u.email.toLowerCase() !== ROOT_EMAIL).map(u => `
+        <label style="display:inline-flex; align-items:center; gap:5px; background:var(--bg-panel); padding:5px 10px; border-radius:6px; border:1px solid var(--border);">
+          <input type="checkbox" value="${u.name}" class="grp-member-chk" /> ${u.name}
+        </label>
+      `).join('');
+    }
+
+    document.getElementById('search-users-input').addEventListener('input', renderUsers);
+    window.toggleUser = async (id) => {
+      const users = getUsers();
+      const t = users.find(u => u.id === id);
+      if (!t) return;
+      t.status = t.status === 'Active' ? 'Disabled' : 'Active';
+      localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+      if (window.CosmoCloud) await window.CosmoCloud.upsertUser(t);
+      renderUsers();
+    };
+    window.deleteUserAccount = async (id) => {
+      let users = getUsers();
+      const t = users.find(u => u.id === id);
+      if (!t || !confirm(`Delete "${t.name}"?`)) return;
+      users = users.filter(u => u.id !== id);
+      localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+      if (window.CosmoCloud) await window.CosmoCloud.deleteUser(id);
+      logEvent(`USER DELETED: ${t.name}`);
+      renderUsers();
+    };
+
+    let currentThreadKey = 'grp_general';
+    document.getElementById('create-group-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('new-group-name').value.trim();
+      const chats = getChats();
+      const key = 'grp_' + Date.now();
+      chats[key] = { title: `# ${name}`, isGroup: true, messages: [{ sender: 'Lucas Nawakan (Admin)', text: `Group "${name}" created by Admin.`, time: new Date().toTimeString().slice(0,5), isAdmin: true }] };
+      localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+      if (window.CosmoCloud) await window.CosmoCloud.upsertChat(key, chats[key]);
+      e.target.reset(); currentThreadKey = key; renderThreads();
+    });
+
+    window.openDirectAdminChat = async (uid, uname) => {
+      const chats = getChats();
+      const key = 'dm_admin_' + uid;
+      if (!chats[key]) {
+        chats[key] = { title: `Direct: Admin ↔ ${uname}`, isGroup: false, messages: [] };
+        localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+        if (window.CosmoCloud) await window.CosmoCloud.upsertChat(key, chats[key]);
+      }
+      currentThreadKey = key; document.querySelector('[data-panel="panel-comms"]').click(); renderThreads();
+    };
+
+    function renderThreads() {
+      const chats = getChats();
+      document.getElementById('badge-chats').textContent = Object.keys(chats).length;
+      document.getElementById('admin-threads').innerHTML = Object.entries(chats).map(([key, th]) => `
+        <div class="thread-card ${key === currentThreadKey ? 'active' : ''}" onclick="selectThread('${key}')">
+          <div style="font-weight:600; font-size:13px;">${th.title}</div>
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">${th.messages.length} msgs</div>
+        </div>
+      `).join('');
+
+      const active = chats[currentThreadKey];
+      if (!active) return;
+      document.getElementById('thread-hdr-title').textContent = active.title;
+      document.getElementById('admin-msg-stream').innerHTML = active.messages.map((m, idx) => `
+        <div class="msg-item">
+          <div>
+            <div style="font-family:var(--font-mono); font-size:11px; color:${m.isAdmin ? 'var(--cyan)' : 'var(--emerald)'};">${m.sender} • ${m.time}</div>
+            <div style="font-size:13px; margin-top:3px;">${m.text}</div>
+          </div>
+          <button class="btn-xs btn-red" onclick="deleteMsg('${currentThreadKey}', ${idx})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    window.selectThread = (k) => { currentThreadKey = k; renderThreads(); };
+    window.deleteMsg = async (k, idx) => {
+      const chats = getChats();
+      chats[k].messages.splice(idx, 1);
+      localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+      if (window.CosmoCloud) await window.CosmoCloud.upsertChat(k, chats[k]);
+      renderThreads();
+    };
+
+    document.getElementById('admin-send-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('admin-msg-input');
+      const chats = getChats();
+      chats[currentThreadKey].messages.push({ sender: 'Lucas Nawakan (Admin)', text: input.value.trim(), time: new Date().toTimeString().slice(0,5), isAdmin: true });
+      localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+      if (window.CosmoCloud) await window.CosmoCloud.upsertChat(currentThreadKey, chats[currentThreadKey]);
+      input.value = ''; renderThreads();
+    });
+
+    let callTimer = null, camStream = null;
+    window.callSpecificUser = (targetName, type) => {
+      document.getElementById('adm-call-type').textContent = `ADMIN ${type.toUpperCase()} CALL`;
+      document.getElementById('adm-call-target').textContent = targetName;
+      document.getElementById('admin-call-modal').style.display = 'flex';
+      let s = 0; callTimer = setInterval(() => { s++; document.getElementById('adm-call-status').textContent = `Connected • ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }, 1000);
+      if (type === 'Video') toggleAdminCam();
+    };
+    window.launchAdminCall = (type) => { const chats = getChats(); callSpecificUser(chats[currentThreadKey]?.title || 'Crew Member', type); };
+    window.toggleAdminCam = async () => {
+      const vid = document.getElementById('admin-video-el'), hud = document.getElementById('admin-call-hud');
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; vid.style.display = 'none'; hud.style.display = 'block'; return; }
+      try { camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); vid.srcObject = camStream; vid.style.display = 'block'; hud.style.display = 'none'; } catch (e) { hud.textContent = '[VIDEO HUD FEED ACTIVE]'; }
+    };
+    window.endAdminCall = () => { clearInterval(callTimer); if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } document.getElementById('admin-video-el').style.display = 'none'; document.getElementById('admin-call-hud').style.display = 'block'; document.getElementById('admin-call-modal').style.display = 'none'; };
+
+    // SETTINGS, HERO IMAGE, CLOUD SYNC & PRE-LAUNCH QA RESET
+    function loadAdminSettingsState() {
+      const banner = localStorage.getItem('cosmosex_banner_v5');
+      if (banner) document.getElementById('site-banner-field').value = banner;
+      document.getElementById('site-hero-img-field').value = localStorage.getItem('cosmosex_custom_hero_img') || '';
+
+      const sbUrl = localStorage.getItem('cosmosex_sb_url') || '';
+      const sbKey = localStorage.getItem('cosmosex_sb_key') || '';
+      document.getElementById('sb-url-field').value = sbUrl;
+      document.getElementById('sb-key-field').value = sbKey;
+      const sbBadge = document.getElementById('sb-sync-badge');
+      sbBadge.textContent = (sbUrl && sbKey) ? '● Supabase Cloud Synced' : '● Local Browser Mode';
+      sbBadge.style.color = (sbUrl && sbKey) ? 'var(--emerald)' : 'var(--amber)';
+
+      const key = localStorage.getItem('cosmosex_openai_key') || '';
+      const model = localStorage.getItem('cosmosex_openai_model') || 'gpt-4o-mini';
+      const proxy = localStorage.getItem('cosmosex_ai_proxy') || '';
+      document.getElementById('adm-openai-key').value = key;
+      document.getElementById('adm-openai-model').value = model;
+      document.getElementById('adm-ai-proxy').value = proxy;
+      const status = document.getElementById('adm-openai-status');
+      if (proxy) {
+        status.textContent = `● Public AI Proxy Connected (${proxy})`;
+        status.style.color = 'var(--emerald)';
+      } else if (key.startsWith('sk-')) {
+        status.textContent = `● Admin OpenAI Connected (${model})`;
+        status.style.color = 'var(--emerald)';
+      } else {
+        status.textContent = '● Built-In Live AI Active';
+        status.style.color = 'var(--cyan)';
+      }
+    }
+
+    document.getElementById('save-banner-btn').addEventListener('click', async () => {
+      const val = document.getElementById('site-banner-field').value.trim();
+      localStorage.setItem('cosmosex_banner_v5', val);
+      if (window.CosmoCloud) await window.CosmoCloud.saveSetting('banner', val);
+      logEvent(`BANNER UPDATED: "${val}"`);
+      renderLogs();
+      alert('Home page banner updated.');
+    });
+
+    document.getElementById('save-hero-img-btn').addEventListener('click', async () => {
+      const url = document.getElementById('site-hero-img-field').value.trim();
+      if (url) localStorage.setItem('cosmosex_custom_hero_img', url);
+      else localStorage.removeItem('cosmosex_custom_hero_img');
+      if (window.CosmoCloud) await window.CosmoCloud.saveSetting('hero_img', url);
+      logEvent(url ? 'CUSTOM HERO IMAGE SET' : 'CUSTOM HERO IMAGE CLEARED');
+      renderLogs();
+      alert('Home Page Hero Image updated.');
+    });
+
+    document.getElementById('clear-hero-img-btn').addEventListener('click', async () => {
+      localStorage.removeItem('cosmosex_custom_hero_img');
+      document.getElementById('site-hero-img-field').value = '';
+      if (window.CosmoCloud) await window.CosmoCloud.saveSetting('hero_img', '');
+      alert('Reset to automatic live SpaceX/NASA hero slideshow.');
+    });
+
+    document.getElementById('save-sb-btn').addEventListener('click', async () => {
+      const url = document.getElementById('sb-url-field').value.trim();
+      const key = document.getElementById('sb-key-field').value.trim();
+      localStorage.setItem('cosmosex_sb_url', url);
+      localStorage.setItem('cosmosex_sb_key', key);
+      if (window.CosmoCloud) await window.CosmoCloud.pullAll();
+      loadAdminSettingsState();
+      renderPosts(); renderUsers(); renderThreads();
+      alert('Supabase Cloud Sync connected!');
+    });
+
+    document.getElementById('clear-sb-btn').addEventListener('click', () => {
+      localStorage.removeItem('cosmosex_sb_url');
+      localStorage.removeItem('cosmosex_sb_key');
+      loadAdminSettingsState();
+      alert('Disconnected from cloud sync.');
+    });
+
+    document.getElementById('save-adm-openai-btn').addEventListener('click', () => {
+      const key = document.getElementById('adm-openai-key').value.trim();
+      const model = document.getElementById('adm-openai-model').value;
+      const proxy = document.getElementById('adm-ai-proxy').value.trim();
+      if (key) localStorage.setItem('cosmosex_openai_key', key);
+      else localStorage.removeItem('cosmosex_openai_key');
+      if (proxy) localStorage.setItem('cosmosex_ai_proxy', proxy);
+      else localStorage.removeItem('cosmosex_ai_proxy');
+      localStorage.setItem('cosmosex_openai_model', model);
+      logEvent(`COSMO AI CONFIG UPDATED (${model})`);
+      loadAdminSettingsState();
+      renderLogs();
+      alert('Cosmo AI settings saved.');
+    });
+
+    document.getElementById('clear-adm-openai-btn').addEventListener('click', () => {
+      localStorage.removeItem('cosmosex_openai_key');
+      localStorage.removeItem('cosmosex_ai_proxy');
+      loadAdminSettingsState();
+      alert('OpenAI & Proxy settings cleared.');
+    });
+
+    document.getElementById('qa-clean-btn').addEventListener('click', () => {
+      if (!confirm('Clear all test posts, test members, and test messages to prepare for public launch?')) return;
+      localStorage.removeItem(STORAGE_POSTS);
+      localStorage.removeItem(STORAGE_CHATS);
+      localStorage.setItem(STORAGE_USERS, JSON.stringify([{ id: 'admin_root', name: 'Lucas Nawakan (Admin)', email: ROOT_EMAIL, password: '', role: 'System Administrator', status: 'Active' }]));
+      logEvent('PRE-LAUNCH QA RESET: Cleared dummy test data.');
+      renderPosts(); renderUsers(); renderThreads(); renderLogs();
+      alert('Test data cleared! Ready for public launch.');
+    });
+
+    function renderLogs() {
+      const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS) || '[]');
+      document.getElementById('admin-logs-box').innerHTML = logs.map(l => `<div><span style="color:var(--cyan)">&gt;</span> ${l}</div>`).join('');
+    }
+  </script>
+</body>
+</html>

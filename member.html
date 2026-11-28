@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="cosmosex-shared.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COS-MOS EX | Membership Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Exo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-black: #050811;
+      --bg-elevated: #0B1224;
+      --bg-card: #111B33;
+      --border: #1E2C4A;
+      --cyan: #00D4FF;
+      --blue: #3B82F6;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --crimson: #EF4444;
+      --ig-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #00d4ff 75%, #3b82f6 100%);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --font-title: 'Audiowide', 'Orbitron', sans-serif;
+      --font-display: 'Orbitron', sans-serif;
+      --font-sub: 'Exo 2', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-black); color: var(--text-main); font-family: var(--font-body); min-height: 100vh; }
+
+    header.site-header {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(5, 9, 20, 0.96); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+    .top-right-nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .top-right-nav a { color: var(--text-main); text-decoration: none; font-family: var(--font-sub); font-size: 14px; font-weight: 700; letter-spacing: 0.03em; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+    .top-right-nav a:hover { color: var(--cyan); background: rgba(0, 212, 255, 0.08); }
+    .top-right-nav a.nav-portal-pill { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #030712; font-weight: 800; padding: 7px 14px; border-radius: 8px; }
+    .top-right-nav a.nav-admin-pill { border: 1px solid rgba(0, 212, 255, 0.45); color: var(--cyan); padding: 6px 12px; border-radius: 8px; }
+
+    #auth-screen {
+      min-height: calc(100vh - 68px);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      background: radial-gradient(circle at 50% 15%, rgba(0, 212, 255, 0.14), transparent 55%);
+    }
+    .auth-wrapper { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 14px; }
+    .ig-auth-box { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 28px 26px; }
+    .ig-input {
+      width: 100%; background: #060A16; border: 1px solid var(--border); border-radius: 8px;
+      padding: 11px 12px; color: var(--text-main); font-family: var(--font-body); font-size: 13.5px; margin-bottom: 10px; outline: none;
+    }
+    .ig-input:focus { border-color: var(--cyan); }
+    .ig-label { display: block; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
+    .ig-btn-primary {
+      width: 100%; background: linear-gradient(135deg, #0095F6, #00D4FF); color: #030712;
+      border: none; border-radius: 8px; padding: 11px; font-family: var(--font-sub); font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+
+    #ig-app { display: none; min-height: calc(100vh - 68px); }
+    .ig-layout { display: grid; grid-template-columns: 245px 1fr; min-height: calc(100vh - 68px); }
+    .ig-sidebar {
+      background: var(--bg-black); border-right: 1px solid var(--border);
+      padding: 20px 14px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .ig-nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .ig-nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 10px;
+      color: var(--text-main); font-family: var(--font-sub); font-size: 14.5px; font-weight: 600; cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;
+    }
+    .ig-nav-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .ig-nav-item.active { font-weight: 800; color: var(--cyan); background: rgba(0, 212, 255, 0.1); }
+
+    .ig-main { padding: 24px 20px 60px; display: flex; justify-content: center; }
+    .feed-container { width: 100%; max-width: 920px; display: grid; grid-template-columns: minmax(0, 550px) 295px; gap: 28px; align-items: start; }
+
+    .stories-bar {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 12px; display: flex; gap: 14px; overflow-x: auto; margin-bottom: 20px;
+    }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0; width: 68px; }
+    .story-ring { width: 58px; height: 58px; border-radius: 50%; padding: 2.5px; background: var(--ig-gradient); }
+    .story-avatar {
+      width: 100%; height: 100%; border-radius: 50%; background: #0C1324; border: 2px solid var(--bg-black);
+      display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 12px; color: var(--cyan);
+    }
+    .story-name { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 66px; }
+
+    .ig-post { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+    .ig-post-header { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .mini-ring { width: 36px; height: 36px; border-radius: 50%; padding: 2px; background: var(--ig-gradient); }
+    .mini-avatar {
+      width: 100%; height: 100%; border-radius: 50%; background: #0D1528;
+      display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 11px; font-weight: 700; color: var(--cyan);
+    }
+    .role-pill { font-family: var(--font-mono); font-size: 10px; color: var(--cyan); background: rgba(0, 212, 255, 0.1); padding: 2px 7px; border-radius: 4px; }
+    .ig-post-img { width: 100%; max-height: 440px; object-fit: cover; display: block; background: #070B16; }
+    .ig-post-actions { padding: 10px 14px 4px; display: flex; justify-content: space-between; align-items: center; }
+    .act-icon { background: none; border: none; color: var(--text-main); font-size: 20px; cursor: pointer; }
+    .act-icon.liked { color: #FF3040; }
+    .ig-post-body { padding: 4px 14px 14px; font-size: 13.5px; }
+    .ig-comment-row { display: flex; border-top: 1px solid var(--border); padding: 10px 14px; gap: 8px; }
+    .ig-comment-row input { flex: 1; background: transparent; border: none; color: var(--text-main); font-size: 13px; outline: none; }
+
+    .crew-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    #view-messages, #view-admin, #view-profile { display: none; width: 100%; max-width: 960px; }
+
+    .dm-layout { display: grid; grid-template-columns: 300px 1fr; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; height: 74vh; overflow: hidden; }
+    .dm-list { border-right: 1px solid var(--border); overflow-y: auto; padding: 12px; }
+    .dm-row { padding: 10px 12px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .dm-row:hover, .dm-row.active { background: rgba(0, 212, 255, 0.1); }
+    .dm-thread { display: flex; flex-direction: column; height: 100%; }
+    .dm-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .dm-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .bubble { max-width: 72%; padding: 10px 14px; border-radius: 18px; font-size: 13.5px; }
+    .bubble.mine { align-self: flex-end; background: #0095F6; color: #fff; }
+    .bubble.theirs { align-self: flex-start; background: #1E293B; }
+
+    .btn-sm { padding: 6px 11px; border-radius: 8px; font-family: var(--font-mono); font-size: 11px; cursor: pointer; border: 1px solid var(--border); background: var(--bg-card); color: var(--cyan); }
+    .btn-danger { color: var(--crimson); border-color: rgba(239, 68, 68, 0.4); }
+    .btn-success { color: var(--emerald); border-color: rgba(16, 185, 129, 0.4); }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(12px); align-items: center; justify-content: center; padding: 20px; }
+    .modal-card { width: 100%; max-width: 480px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+
+    @media (max-width: 900px) { .feed-container { grid-template-columns: 1fr; } .ig-layout { grid-template-columns: 1fr; } .dm-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<div id="cosmosex-header"></div>
+
+  <section id="auth-screen">
+    <div class="auth-wrapper">
+      <div class="ig-auth-box">
+        <div style="text-align:center; margin-bottom:18px;">
+          <h1 style="font-family:var(--font-title); font-size:20px; font-weight:400; color:var(--cyan); letter-spacing:0.04em;">CREW MEMBERSHIP PORTAL</h1>
+          <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">
+            Connect with Mission Control, share space updates, and publish to News from COS-MOS EX.
+          </p>
+        </div>
+
+        <div id="auth-error" style="display:none; color:var(--crimson); font-family:var(--font-mono); font-size:12px; margin-bottom:10px; text-align:center;"></div>
+
+        <form id="login-form">
+          <label class="ig-label">Email or Official Full Name</label>
+          <input type="text" id="login-id" class="ig-input" placeholder="Email or official full name" required />
+          <label class="ig-label">Password</label>
+          <input type="password" id="login-pass" class="ig-input" placeholder="Password" required />
+          <button type="submit" class="ig-btn-primary">Log In</button>
+        </form>
+
+        <form id="signup-form" style="display:none;">
+          <label class="ig-label">Official Full Name</label>
+          <input type="text" id="reg-name" class="ig-input" placeholder="Enter your full official name" required />
+
+          <label class="ig-label">Email Address</label>
+          <input type="email" id="reg-email" class="ig-input" placeholder="you@example.com" required />
+
+          <label class="ig-label">Select Crew Role / Division</label>
+          <select id="reg-role" class="ig-input" required>
+            <option value="Mission Control">Mission Control</option>
+            <option value="Flight Director">Flight Director</option>
+            <option value="Orbital Systems Engineer">Orbital Systems Engineer</option>
+            <option value="Propulsion Specialist">Propulsion Specialist</option>
+            <option value="Avionics & Telemetry Engineer">Avionics &amp; Telemetry Engineer</option>
+            <option value="Astrophysics & Deep Space Researcher">Astrophysics &amp; Deep Space Researcher</option>
+            <option value="Payload & Robotics Specialist">Payload &amp; Robotics Specialist</option>
+            <option value="Space Academy Cadet">Space Academy Cadet</option>
+            <option value="Communications & Media Officer">Communications &amp; Media Officer</option>
+          </select>
+
+          <label class="ig-label">Create Password</label>
+          <input type="password" id="reg-pass" class="ig-input" placeholder="Create password" required />
+
+          <button type="submit" class="ig-btn-primary">Sign Up &amp; Join Crew</button>
+        </form>
+      </div>
+
+      <div class="ig-auth-box" style="padding:16px; text-align:center; font-size:13.5px;">
+        <span id="auth-switch-prompt">Don't have an account?</span>
+        <a href="#" id="auth-switch-link" onclick="toggleAuthMode(event)" style="color:var(--cyan); font-weight:700; text-decoration:none; margin-left:4px;">Sign up</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="ig-app">
+    <div class="ig-layout">
+      <aside class="ig-sidebar">
+        <nav class="ig-nav-list">
+          <button class="ig-nav-item active" id="nav-feed" onclick="switchTab('feed')">🏠 <span>Crew Feed</span></button>
+          <button class="ig-nav-item" id="nav-messages" onclick="switchTab('messages')">💬 <span>Messages &amp; Calls</span></button>
+          <button class="ig-nav-item" onclick="openCreatePostModal()">➕ <span>Create Post</span></button>
+          <a href="news.html" class="ig-nav-item" style="text-decoration:none;">📰 <span>Publish Official News</span></a>
+          <button class="ig-nav-item" id="nav-admin" style="display:none; color:var(--amber);" onclick="switchTab('admin')">⚡ <span>Admin Controls</span></button>
+          <button class="ig-nav-item" id="nav-profile" onclick="switchTab('profile')">👤 <span>Profile</span></button>
+        </nav>
+
+        <button class="ig-nav-item" style="font-size:13px; color:var(--crimson);" onclick="logout()">🚪 <span>Log Out</span></button>
+      </aside>
+
+      <main class="ig-main">
+        <div id="view-feed" class="feed-container">
+          <div>
+            <div class="stories-bar" id="stories-bar"></div>
+            <div id="ig-feed-stream"></div>
+          </div>
+
+          <aside>
+            <div class="crew-card">
+              <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                <div class="mini-ring"><div class="mini-avatar" id="side-avatar">CM</div></div>
+                <div>
+                  <div id="side-name" style="font-weight:700; font-size:14px;">Crew Member</div>
+                  <div id="side-role" style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);">Mission Control</div>
+                </div>
+              </div>
+              <button class="ig-btn-primary" style="font-size:12px; padding:8px;" onclick="openCreatePostModal()">+ Share Crew Post</button>
+            </div>
+
+            <div class="crew-card">
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-bottom:8px;">CREW DIRECTORY (OFFICIAL NAMES)</div>
+              <input type="text" id="crew-quick-search" class="ig-input" style="padding:8px 10px; font-size:12px;" placeholder="Search by official name..." />
+              <div id="crew-suggestions" style="display:flex; flex-direction:column; gap:10px; margin-top:8px;"></div>
+            </div>
+          </aside>
+        </div>
+
+        <div id="view-messages">
+          <div class="dm-layout">
+            <div class="dm-list">
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan); margin-bottom:10px;">GROUPS &amp; DIRECT MESSAGES</div>
+              <div id="dm-threads-list"></div>
+            </div>
+            <div class="dm-thread">
+              <div class="dm-header">
+                <div>
+                  <strong id="dm-peer-title"># General Mission Channel</strong>
+                  <div id="dm-peer-role" style="font-family:var(--font-mono); font-size:11px; color:var(--emerald);">● Active</div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn-sm" onclick="startCall('Voice')">📞 Voice Call</button>
+                  <button class="btn-sm btn-success" onclick="startCall('Video')">📹 Video Call</button>
+                </div>
+              </div>
+              <div class="dm-messages" id="dm-messages-feed"></div>
+              <form id="dm-send-form" class="ig-comment-row">
+                <input type="text" id="dm-input" placeholder="Message..." required />
+                <button type="submit" style="background:none; border:none; color:var(--cyan); font-weight:700; cursor:pointer;">Send</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-admin">
+          <div class="crew-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+              <h2 style="font-family:var(--font-title); font-size:16px; font-weight:400; color:var(--amber);">⚡ ADMIN COMMAND &amp; ACCOUNT GOVERNANCE</h2>
+              <a href="admin.html" class="btn-sm" style="text-decoration:none;">Open Dedicated Admin Console ↗</a>
+            </div>
+
+            <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:12px;">
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan); margin-bottom:8px;">1. PUBLISH TO NEWS FROM COS-MOS EX &amp; HOME PAGE</div>
+              <form id="admin-home-post-form">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                  <input type="text" id="adm-news-title" class="ig-input" style="flex:2; margin-bottom:0;" placeholder="Official Headline..." required />
+                  <select id="adm-news-cat" class="ig-input" style="flex:1; margin-bottom:0;">
+                    <option value="AGENCY UPDATE">AGENCY UPDATE</option>
+                    <option value="MISSION BRIEFING">MISSION BRIEFING</option>
+                    <option value="CREW ANNOUNCEMENT">CREW ANNOUNCEMENT</option>
+                  </select>
+                </div>
+                <textarea id="adm-news-body" class="ig-input" rows="2" placeholder="Write update..." required></textarea>
+                <button type="submit" class="ig-btn-primary" style="width:auto; padding:9px 20px;">Publish Story</button>
+              </form>
+            </div>
+
+            <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:18px;">
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan); margin-bottom:8px;">2. CREATE NEW CREW GROUP CHAT</div>
+              <form id="admin-group-form" style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="text" id="adm-group-name" class="ig-input" style="max-width:300px; margin-bottom:0;" placeholder="Group Name..." required />
+                <button type="submit" class="ig-btn-primary" style="width:auto; padding:9px 20px;">+ Create Group</button>
+              </form>
+            </div>
+
+            <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:18px;">
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan); margin-bottom:10px;">3. ALL USER ACCOUNTS (CHAT, CALL, DELETE ACCOUNTS)</div>
+              <div id="admin-users-table" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-profile">
+          <div class="crew-card" style="max-width:600px;">
+            <h2 style="font-family:var(--font-title); font-size:17px; font-weight:400; color:var(--cyan); margin-bottom:14px;">MY CREW PROFILE</h2>
+            <form id="profile-update-form">
+              <label class="ig-label">Official Name</label>
+              <input type="text" id="prof-name" class="ig-input" required />
+              <label class="ig-label">Email</label>
+              <input type="email" id="prof-email" class="ig-input" readonly style="opacity:0.7;" />
+              <label class="ig-label">Crew Role</label>
+              <select id="prof-role" class="ig-input">
+                <option value="Mission Control">Mission Control</option>
+                <option value="Flight Director">Flight Director</option>
+                <option value="Orbital Systems Engineer">Orbital Systems Engineer</option>
+                <option value="Propulsion Specialist">Propulsion Specialist</option>
+                <option value="Avionics & Telemetry Engineer">Avionics &amp; Telemetry Engineer</option>
+                <option value="Astrophysics & Deep Space Researcher">Astrophysics &amp; Deep Space Researcher</option>
+                <option value="Payload & Robotics Specialist">Payload &amp; Robotics Specialist</option>
+                <option value="Space Academy Cadet">Space Academy Cadet</option>
+                <option value="Communications & Media Officer">Communications &amp; Media Officer</option>
+                <option value="System Administrator">System Administrator</option>
+              </select>
+              <button type="submit" class="ig-btn-primary" style="width:auto; padding:10px 22px;">Save Changes</button>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <div id="create-post-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-family:var(--font-sub); font-size:17px;">Create New Crew Post</h3>
+        <button onclick="closeModal('create-post-modal')" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">&times;</button>
+      </div>
+      <form id="new-ig-post-form">
+        <label class="ig-label">Image URL (Optional)</label>
+        <input type="url" id="ig-post-img-url" class="ig-input" placeholder="https://..." />
+        <label class="ig-label">Caption / Mission Note</label>
+        <textarea id="ig-post-caption" class="ig-input" rows="3" placeholder="Share your update with COS-MOS EX..." required></textarea>
+        <button type="submit" class="ig-btn-primary">Share Post</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="story-modal" class="modal-backdrop" onclick="closeModal('story-modal')">
+    <div class="modal-card" style="text-align:center;" onclick="event.stopPropagation()">
+      <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);" id="story-modal-author">STORY</div>
+      <img id="story-modal-img" style="width:100%; height:260px; object-fit:cover; border-radius:12px; margin:12px 0;" />
+      <p id="story-modal-text" style="font-size:14px; margin-bottom:14px;"></p>
+      <button class="btn-sm" onclick="closeModal('story-modal')">Close Story</button>
+    </div>
+  </div>
+
+  <div id="call-modal" class="modal-backdrop">
+    <div class="modal-card" style="text-align:center; border-color:var(--cyan);">
+      <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);" id="call-type-txt">VOICE CALL</div>
+      <h3 id="call-peer-txt" style="font-family:var(--font-title); font-size:19px; font-weight:400; margin-top:6px;">Member</h3>
+      <div id="call-timer-txt" style="font-family:var(--font-mono); font-size:12px; color:var(--emerald); margin-top:4px;">Connected • 00:00</div>
+      <div style="width:100%; height:210px; background:#040710; border:1px solid var(--border); border-radius:12px; margin:14px 0; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+        <video id="call-video-el" autoplay muted playsinline style="width:100%; height:100%; object-fit:cover; display:none;"></video>
+        <div id="call-hud-txt" style="font-family:var(--font-mono); font-size:12px; color:var(--cyan);">ENCRYPTED CREW CHANNEL ACTIVE</div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button class="btn-sm" onclick="toggleCallCam()">Toggle Camera</button>
+        <button class="btn-sm btn-danger" onclick="endCall()">End Call</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_EMAIL = 'lucas.nawakan@mpesafoundationacademy.ac.ke';
+    const ADMIN_PASS  = 'CMX-ADMIN-2026';
+
+    const STORAGE_USERS = 'cosmosex_users_v5';
+    const STORAGE_CHATS = 'cosmosex_chats_v5';
+    const STORAGE_POSTS = 'cosmosex_posts_v5';
+    const STORAGE_IG    = 'cosmosex_ig_v5';
+
+    let isSignupMode = false;
+    let currentUser = null;
+    let isAdmin = false;
+    let activeThread = 'grp_general';
+    let activePeer = null;
+
+    function makeArt(label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+        <rect width="800" height="480" fill="#070E1D"/>
+        <circle cx="400" cy="240" r="130" fill="none" stroke="#00D4FF" stroke-opacity="0.3" stroke-width="2"/>
+        <ellipse cx="400" cy="240" rx="230" ry="65" transform="rotate(-16 400 240)" fill="none" stroke="#3B82F6" stroke-opacity="0.5" stroke-width="2"/>
+        <text x="400" y="236" text-anchor="middle" fill="#F8FAFC" font-family="Audiowide, Orbitron, sans-serif" font-size="19">${label}</text>
+        <text x="400" y="264" text-anchor="middle" fill="#00D4FF" font-family="monospace" font-size="12">COS-MOS EX CREW FEED</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function getUsers() {
+      let list = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
+      if (!list.some(u => u.email.toLowerCase() === ADMIN_EMAIL)) {
+        list.unshift({
+          id: 'admin_root',
+          name: 'Lucas Nawakan (Admin)',
+          email: ADMIN_EMAIL,
+          password: ADMIN_PASS,
+          role: 'System Administrator',
+          status: 'Active'
+        });
+        localStorage.setItem(STORAGE_USERS, JSON.stringify(list));
+      }
+      return list;
+    }
+
+    function getChats() {
+      let chats = JSON.parse(localStorage.getItem(STORAGE_CHATS) || 'null');
+      if (!chats) {
+        chats = {
+          'grp_general': {
+            title: '# General Mission Channel',
+            isGroup: true,
+            messages: [{ sender: 'Lucas Nawakan (Admin)', text: 'Welcome to COS-MOS EX crew communications.', time: '09:00' }]
+          }
+        };
+        localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+      }
+      return chats;
+    }
+
+    function getIgPosts() {
+      let posts = JSON.parse(localStorage.getItem(STORAGE_IG) || 'null');
+      if (!posts) {
+        posts = [
+          {
+            id: 'ig_1',
+            author: 'COS-MOS EX Official',
+            role: 'Mission Control',
+            img: makeArt('PHASE 0 ORBITAL ARCHITECTURE'),
+            caption: 'Welcome to the COS-MOS EX Membership Portal! Choose your role, connect with crew members, and publish updates to News from COS-MOS EX.',
+            likes: 15,
+            liked: false,
+            comments: [{ user: 'Lucas Nawakan (Admin)', text: 'Glad to have the crew online.' }],
+            time: '2h ago'
+          }
+        ];
+        localStorage.setItem(STORAGE_IG, JSON.stringify(posts));
+      }
+      return posts;
+    }
+
+    function toggleAuthMode(e) {
+      e.preventDefault();
+      isSignupMode = !isSignupMode;
+      document.getElementById('login-form').style.display = isSignupMode ? 'none' : 'block';
+      document.getElementById('signup-form').style.display = isSignupMode ? 'block' : 'none';
+      document.getElementById('auth-switch-prompt').textContent = isSignupMode ? 'Already have an account?' : "Don't have an account?";
+      document.getElementById('auth-switch-link').textContent = isSignupMode ? 'Log in' : 'Sign up';
+      document.getElementById('auth-error').style.display = 'none';
+    }
+
+    function showAuthErr(msg) {
+      const el = document.getElementById('auth-error');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function launchPortal(user) {
+      if (user.status === 'Disabled') {
+        showAuthErr('Your account has been disabled by the Administrator.');
+        return;
+      }
+      currentUser = user;
+      isAdmin = user.email.toLowerCase() === ADMIN_EMAIL;
+
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('ig-app').style.display = 'block';
+
+      document.getElementById('side-avatar').textContent = user.name.slice(0, 2).toUpperCase();
+      document.getElementById('side-name').textContent = user.name;
+      document.getElementById('side-role').textContent = isAdmin ? '⚡ System Administrator' : user.role;
+      document.getElementById('nav-admin').style.display = isAdmin ? 'flex' : 'none';
+
+      document.getElementById('prof-name').value = user.name;
+      document.getElementById('prof-email').value = user.email;
+      document.getElementById('prof-role').value = user.role;
+
+      renderStories();
+      renderIgFeed();
+      renderCrewPanel();
+      renderDmThreads();
+      if (isAdmin) renderAdminUsers();
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('login-id').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value.trim();
+      const users = getUsers();
+
+      if (id === ADMIN_EMAIL) {
+        if (pass !== ADMIN_PASS) { showAuthErr('Invalid Administrator password.'); return; }
+        launchPortal(users.find(u => u.email.toLowerCase() === ADMIN_EMAIL));
+        return;
+      }
+
+      const found = users.find(u => u.email.toLowerCase() === id || u.name.toLowerCase() === id);
+      if (!found) { showAuthErr('Account not found. Click "Sign up" below to register.'); return; }
+      if (found.password && found.password !== pass) { showAuthErr('Incorrect password.'); return; }
+      launchPortal(found);
+    });
+
+    document.getElementById('signup-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const role = document.getElementById('reg-role').value;
+      const password = document.getElementById('reg-pass').value;
+
+      if (email.toLowerCase() === ADMIN_EMAIL) { showAuthErr('This email belongs to the Administrator. Switch to Log In.'); return; }
+      const users = getUsers();
+      if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) { showAuthErr('Email already registered. Please Log In.'); return; }
+
+      const newUser = { id: 'u_' + Date.now(), name, email, password, role, status: 'Active' };
+      users.push(newUser);
+      localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+      launchPortal(newUser);
+    });
+
+    function logout() {
+      currentUser = null;
+      isAdmin = false;
+      document.getElementById('ig-app').style.display = 'none';
+      document.getElementById('auth-screen').style.display = 'flex';
+    }
+
+    function switchTab(tab) {
+      ['feed', 'messages', 'admin', 'profile'].forEach(t => {
+        const nav = document.getElementById('nav-' + t);
+        if (nav) nav.classList.toggle('active', t === tab);
+        const view = document.getElementById('view-' + t);
+        if (view) view.style.display = t === tab ? (t === 'feed' ? 'grid' : 'block') : 'none';
+      });
+    }
+
+    const storiesData = [
+      { author: 'COS-MOS EX', short: 'CMX', text: 'Phase 0 Digital Orbital Initiative active. Zero physical buildings yet—100% focused on knowledge & community.', img: makeArt('COS-MOS EX PHASE 0') },
+      { author: 'Space Academy', short: 'ACAD', text: 'Explore Orbital Mechanics & Rocket Propulsion in our Space Academy page.', img: makeArt('SPACE ACADEMY') },
+      { author: 'News Desk', short: 'NEWS', text: 'Members & Admin can publish stories directly to News from COS-MOS EX.', img: makeArt('NEWS FROM COS-MOS EX') },
+      { author: 'Mission Control', short: 'MC', text: 'All crew channels online. Use Messages & Calls to coordinate with your team.', img: makeArt('MISSION CONTROL') }
+    ];
+
+    function renderStories() {
+      document.getElementById('stories-bar').innerHTML = storiesData.map((s, idx) => `
+        <div class="story-item" onclick="openStory(${idx})">
+          <div class="story-ring"><div class="story-avatar">${s.short}</div></div>
+          <span class="story-name">${s.author}</span>
+        </div>
+      `).join('');
+    }
+
+    window.openStory = (idx) => {
+      const s = storiesData[idx];
+      document.getElementById('story-modal-author').textContent = s.author.toUpperCase();
+      document.getElementById('story-modal-img').src = s.img;
+      document.getElementById('story-modal-text').textContent = s.text;
+      document.getElementById('story-modal').style.display = 'flex';
+    };
+
+    function renderIgFeed() {
+      const posts = getIgPosts();
+      document.getElementById('ig-feed-stream').innerHTML = posts.map((p, idx) => `
+        <article class="ig-post">
+          <div class="ig-post-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="mini-ring"><div class="mini-avatar">${p.author.slice(0,2).toUpperCase()}</div></div>
+              <div>
+                <div style="font-weight:700; font-size:13.5px;">${p.author} <span class="role-pill">${p.role}</span></div>
+                <div style="font-size:11px; color:var(--text-muted);">${p.time}</div>
+              </div>
+            </div>
+            ${isAdmin ? `<button class="btn-sm btn-danger" onclick="deleteIgPost(${idx})">Delete</button>` : ''}
+          </div>
+          <img class="ig-post-img" src="${p.img}" alt="${p.author}" onerror="this.src='${makeArt(p.author)}'" />
+          <div class="ig-post-actions">
+            <div>
+              <button class="act-icon ${p.liked ? 'liked' : ''}" onclick="toggleLike(${idx})">${p.liked ? '♥' : '♡'}</button>
+              <button class="act-icon" onclick="document.getElementById('cmt-${idx}').focus()">💬</button>
+            </div>
+            <span style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">${p.likes} likes</span>
+          </div>
+          <div class="ig-post-body">
+            <p><strong>${p.author}</strong> ${p.caption}</p>
+            <div style="margin-top:8px; display:flex; flex-direction:column; gap:4px;">
+              ${(p.comments || []).map(c => `<div style="font-size:12.5px; color:#CBD5E1;"><strong>${c.user}</strong> ${c.text}</div>`).join('')}
+            </div>
+          </div>
+          <form class="ig-comment-row" onsubmit="addComment(event, ${idx})">
+            <input type="text" id="cmt-${idx}" placeholder="Add a comment..." required />
+            <button type="submit" style="background:none; border:none; color:var(--cyan); font-weight:700; cursor:pointer;">Post</button>
+          </form>
+        </article>
+      `).join('');
+    }
+
+    window.toggleLike = (idx) => {
+      const posts = getIgPosts();
+      posts[idx].liked = !posts[idx].liked;
+      posts[idx].likes += posts[idx].liked ? 1 : -1;
+      localStorage.setItem(STORAGE_IG, JSON.stringify(posts));
+      renderIgFeed();
+    };
+
+    window.addComment = (e, idx) => {
+      e.preventDefault();
+      const input = document.getElementById('cmt-' + idx);
+      const posts = getIgPosts();
+      posts[idx].comments = posts[idx].comments || [];
+      posts[idx].comments.push({ user: currentUser.name, text: input.value.trim() });
+      localStorage.setItem(STORAGE_IG, JSON.stringify(posts));
+      renderIgFeed();
+    };
+
+    window.deleteIgPost = (idx) => {
+      if (!isAdmin) return;
+      const posts = getIgPosts();
+      posts.splice(idx, 1);
+      localStorage.setItem(STORAGE_IG, JSON.stringify(posts));
+      renderIgFeed();
+    };
+
+    function openCreatePostModal() { document.getElementById('create-post-modal').style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    document.getElementById('new-ig-post-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const imgUrl = document.getElementById('ig-post-img-url').value.trim();
+      const caption = document.getElementById('ig-post-caption').value.trim();
+      const posts = getIgPosts();
+      posts.unshift({
+        id: 'ig_' + Date.now(),
+        author: currentUser.name,
+        role: isAdmin ? 'Administrator' : currentUser.role,
+        img: imgUrl || makeArt(currentUser.role.toUpperCase()),
+        caption,
+        likes: 1,
+        liked: true,
+        comments: [],
+        time: 'Just now'
+      });
+      localStorage.setItem(STORAGE_IG, JSON.stringify(posts));
+      e.target.reset();
+      closeModal('create-post-modal');
+      renderIgFeed();
+    });
+
+    document.getElementById('crew-quick-search').addEventListener('input', renderCrewPanel);
+
+    function renderCrewPanel() {
+      const q = document.getElementById('crew-quick-search').value.trim().toLowerCase();
+      const users = getUsers().filter(u => u.id !== currentUser.id && u.status === 'Active' && u.name.toLowerCase().includes(q));
+      document.getElementById('crew-suggestions').innerHTML = users.length ? users.map(u => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <div style="font-size:13px; font-weight:600;">${u.name}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${u.role}</div>
+          </div>
+          <button class="btn-sm" onclick="openDirectMessage('${u.id}')">Message</button>
+        </div>
+      `).join('') : '<div style="font-size:12px; color:var(--text-muted);">No matching crew members.</div>';
+    }
+
+    function renderDmThreads() {
+      const chats = getChats();
+      const users = getUsers().filter(u => u.id !== currentUser.id && u.status === 'Active');
+      const list = document.getElementById('dm-threads-list');
+
+      const groupHtml = Object.entries(chats).filter(([_, c]) => c.isGroup).map(([key, c]) => `
+        <div class="dm-row ${activeThread === key ? 'active' : ''}" onclick="selectGroupThread('${key}')">
+          <div class="mini-avatar" style="border:1px solid var(--cyan);">#</div>
+          <div>
+            <div style="font-weight:600; font-size:13px;">${c.title}</div>
+            <div style="font-size:11px; color:var(--text-muted);">Group Channel</div>
+          </div>
+        </div>
+      `).join('');
+
+      const userHtml = users.map(u => `
+        <div class="dm-row ${activePeer && activePeer.id === u.id ? 'active' : ''}" onclick="openDirectMessage('${u.id}')">
+          <div class="mini-avatar" style="border:1px solid var(--blue);">${u.name.slice(0,2).toUpperCase()}</div>
+          <div>
+            <div style="font-weight:600; font-size:13px;">${u.name}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${u.role}</div>
+          </div>
+        </div>
+      `).join('');
+
+      list.innerHTML = groupHtml + userHtml;
+      renderDmMessages();
+    }
+
+    window.selectGroupThread = (key) => {
+      activeThread = key; activePeer = null;
+      const chats = getChats();
+      document.getElementById('dm-peer-title').textContent = chats[key].title;
+      document.getElementById('dm-peer-role').textContent = '● Group Channel';
+      switchTab('messages');
+      renderDmThreads();
+    };
+
+    window.openDirectMessage = (uid) => {
+      const peer = getUsers().find(u => u.id === uid);
+      if (!peer) return;
+      activePeer = peer;
+      const key = 'dm_' + [currentUser.id, peer.id].sort().join('_');
+      activeThread = key;
+      const chats = getChats();
+      if (!chats[key]) {
+        chats[key] = { title: `${currentUser.name} & ${peer.name}`, isGroup: false, messages: [] };
+        localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+      }
+      document.getElementById('dm-peer-title').textContent = peer.name;
+      document.getElementById('dm-peer-role').textContent = `● ${peer.role}`;
+      switchTab('messages');
+      renderDmThreads();
+    };
+
+    function renderDmMessages() {
+      const chats = getChats();
+      const thread = chats[activeThread];
+      const box = document.getElementById('dm-messages-feed');
+      if (!thread || !thread.messages.length) {
+        box.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:13px; margin-top:40px;">No messages yet. Say hello!</div>';
+        return;
+      }
+      box.innerHTML = thread.messages.map(m => `
+        <div class="bubble ${m.sender === currentUser.name ? 'mine' : 'theirs'}">
+          <div style="font-size:10px; opacity:0.75; margin-bottom:2px;">${m.sender} • ${m.time}</div>
+          <div>${m.text}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('dm-send-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('dm-input');
+      const chats = getChats();
+      chats[activeThread].messages.push({ sender: currentUser.name, text: input.value.trim(), time: new Date().toTimeString().slice(0, 5) });
+      localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+      input.value = '';
+      renderDmMessages();
+    });
+
+    document.getElementById('admin-home-post-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const posts = JSON.parse(localStorage.getItem(STORAGE_POSTS) || '[]');
+      posts.unshift({
+        id: 'post_' + Date.now(),
+        title: document.getElementById('adm-news-title').value.trim(),
+        category: document.getElementById('adm-news-cat').value,
+        author: 'Lucas Nawakan (System Administrator)',
+        body: document.getElementById('adm-news-body').value.trim(),
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      });
+      localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts));
+      e.target.reset();
+      alert('Published! Your update is now live on News from COS-MOS EX and the Home Page.');
+    });
+
+    document.getElementById('admin-group-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const gname = document.getElementById('adm-group-name').value.trim();
+      const chats = getChats();
+      const key = 'grp_' + Date.now();
+      chats[key] = { title: `# ${gname}`, isGroup: true, messages: [{ sender: currentUser.name, text: `Group "${gname}" created by Admin.`, time: new Date().toTimeString().slice(0,5) }] };
+      localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+      e.target.reset();
+      renderDmThreads();
+      alert(`Group "${gname}" created!`);
+    });
+
+    function renderAdminUsers() {
+      const users = getUsers().filter(u => u.email.toLowerCase() !== ADMIN_EMAIL);
+      document.getElementById('admin-users-table').innerHTML = users.length ? users.map(u => `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--bg-card); padding:10px 14px; border-radius:10px; border:1px solid var(--border);">
+          <div>
+            <strong>${u.name}</strong> <span class="role-pill">${u.role}</span>
+            <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">${u.email}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-sm" onclick="openDirectMessage('${u.id}')">Chat</button>
+            <button class="btn-sm btn-success" onclick="callTarget('${u.name}', 'Voice')">Voice Call</button>
+            <button class="btn-sm btn-success" onclick="callTarget('${u.name}', 'Video')">Video Call</button>
+            <button class="btn-sm btn-danger" onclick="adminDeleteAccount('${u.id}')">Delete Account</button>
+          </div>
+        </div>
+      `).join('') : '<div style="font-size:13px; color:var(--text-muted);">No member accounts registered yet.</div>';
+    }
+
+    window.adminDeleteAccount = (id) => {
+      if (!isAdmin) return;
+      let users = getUsers();
+      const target = users.find(u => u.id === id);
+      if (!target || !confirm(`Permanently delete user account "${target.name}"?`)) return;
+      users = users.filter(u => u.id !== id);
+      localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+      renderAdminUsers(); renderCrewPanel(); renderDmThreads();
+    };
+
+    let callClock = null, mediaStream = null;
+    window.callTarget = (name, type) => {
+      document.getElementById('call-type-txt').textContent = `${type.toUpperCase()} CALL`;
+      document.getElementById('call-peer-txt').textContent = name;
+      document.getElementById('call-modal').style.display = 'flex';
+      let sec = 0;
+      callClock = setInterval(() => {
+        sec++;
+        document.getElementById('call-timer-txt').textContent = `Connected • ${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+      }, 1000);
+      if (type === 'Video') toggleCallCam();
+    };
+    window.startCall = (type) => callTarget(activePeer ? activePeer.name : document.getElementById('dm-peer-title').textContent, type);
+    window.toggleCallCam = async () => {
+      const vid = document.getElementById('call-video-el'), hud = document.getElementById('call-hud-txt');
+      if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; vid.style.display = 'none'; hud.style.display = 'block'; return; }
+      try { mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); vid.srcObject = mediaStream; vid.style.display = 'block'; hud.style.display = 'none'; } catch (e) { hud.textContent = '[VIDEO HUD FEED ACTIVE]'; }
+    };
+    window.endCall = () => { clearInterval(callClock); if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; } document.getElementById('call-video-el').style.display = 'none'; document.getElementById('call-hud-txt').style.display = 'block'; document.getElementById('call-modal').style.display = 'none'; };
+
+    document.getElementById('profile-update-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === currentUser.id);
+      if (idx > -1) {
+        users[idx].name = document.getElementById('prof-name').value.trim();
+        users[idx].role = document.getElementById('prof-role').value;
+        currentUser = users[idx];
+        localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+        document.getElementById('side-name').textContent = currentUser.name;
+        document.getElementById('side-role').textContent = isAdmin ? '⚡ System Administrator' : currentUser.role;
+        alert('Profile updated.');
+      }
+    });
+  </script>
+</body>
+</html>

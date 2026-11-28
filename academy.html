@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="cosmosex-shared.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COS-MOS EX Space Academy | Orbital Mechanics &amp; Spaceflight Training</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Exo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #050914;
+      --bg-panel: #0D162B;
+      --bg-card: #121E38;
+      --cyan: #00D4FF;
+      --blue: #3B82F6;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: rgba(0, 212, 255, 0.22);
+      --font-title: 'Audiowide', 'Orbitron', sans-serif;
+      --font-display: 'Orbitron', sans-serif;
+      --font-sub: 'Exo 2', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-void); color: var(--text-main); font-family: var(--font-body); line-height: 1.68; }
+
+    header {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(5, 9, 20, 0.96); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+    .top-right-nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .top-right-nav a { color: var(--text-main); text-decoration: none; font-family: var(--font-sub); font-size: 14px; font-weight: 700; letter-spacing: 0.03em; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+    .top-right-nav a:hover { color: var(--cyan); background: rgba(0, 212, 255, 0.08); }
+    .top-right-nav a.active-page { color: var(--cyan); border-bottom: 2px solid var(--cyan); border-radius: 6px 6px 0 0; }
+    .top-right-nav a.nav-portal-pill { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #030712; font-weight: 800; padding: 7px 14px; border-radius: 8px; }
+    .top-right-nav a.nav-admin-pill { border: 1px solid rgba(0, 212, 255, 0.45); color: var(--cyan); padding: 6px 12px; border-radius: 8px; }
+
+    .container { max-width: 1220px; margin: 0 auto; padding: 52px 24px; }
+    .page-title {
+      font-family: var(--font-title);
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 28px rgba(0, 212, 255, 0.25);
+      margin-top: 6px;
+    }
+    .tracks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; margin-top: 28px; }
+    .track-card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .track-num { font-family: var(--font-mono); font-size: 11px; color: var(--cyan); margin-bottom: 8px; }
+    .lab-box {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-top: 44px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center;
+    }
+    .stat-readout {
+      background: var(--bg-card); border: 1px solid rgba(0, 212, 255, 0.25); border-radius: 12px; padding: 16px; margin-bottom: 12px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-main); padding: 11px 14px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; font-size: 13.5px;
+    }
+    .quiz-opt:hover { border-color: var(--cyan); }
+    .btn-primary {
+      display: inline-block; background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #030712;
+      text-decoration: none; border: none; border-radius: 8px; padding: 11px 20px; font-family: var(--font-sub); font-weight: 800; letter-spacing: 0.04em; cursor: pointer;
+    }
+
+    .nasa-style-footer { background: #02040A; color: var(--text-main); padding: 56px 28px 30px; border-top: 1px solid var(--border); margin-top: 40px; }
+    .nasa-footer-grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1.15fr; gap: 32px; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .footer-col { display: flex; flex-direction: column; gap: 12px; }
+    .footer-col a { color: #E2E8F0; text-decoration: none; font-size: 14px; }
+    .footer-col a:hover { color: var(--cyan); text-decoration: underline; }
+    .social-circle-btn { width: 36px; height: 36px; border-radius: 50%; background: #162038; border: 1px solid rgba(255,255,255,0.14); color: #F8FAFC; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 700; font-size: 13px; }
+    @media (max-width: 900px) { .lab-box { grid-template-columns: 1fr; } .nasa-footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .nasa-footer-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+ <div id="cosmosex-header"></div>
+
+  <main class="container">
+    <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan); letter-spacing:0.15em;">PHASE 0 DIGITAL TRAINING &amp; AEROSPACE CURRICULUM</div>
+    <h1 class="page-title">COS-MOS EX SPACE ACADEMY</h1>
+    <p style="color:var(--text-muted); max-width:780px; margin-top:10px; font-size:15.5px;">
+      Great space programs begin with sharp minds long before physical facilities are poured in concrete. Train in orbital mechanics, rocket propulsion, modular spacecraft architecture, and deep-space astronomy, then join our crew as a <strong>Space Academy Cadet</strong> or <strong>Mission Control</strong> specialist.
+    </p>
+
+    <div class="tracks-grid" id="curriculum">
+      <div class="track-card">
+        <div>
+          <div class="track-num">MODULE 01 // ASTRODYNAMICS</div>
+          <h3 style="font-family:var(--font-sub); font-weight:700; font-size:19px; margin-bottom:8px;">Orbital Mechanics &amp; Trajectories</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">
+            Master Kepler’s laws, Low Earth Orbit (LEO), Geostationary Orbit (GEO), inclination changes, and fuel-efficient Hohmann transfer orbits.
+          </p>
+        </div>
+        <a href="member.html" class="btn-primary" style="text-align:center; font-size:12.5px;">Enroll in Track 01</a>
+      </div>
+
+      <div class="track-card">
+        <div>
+          <div class="track-num">MODULE 02 // LAUNCH VEHICLES</div>
+          <h3 style="font-family:var(--font-sub); font-weight:700; font-size:19px; margin-bottom:8px;">Rocket Propulsion &amp; Staging</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">
+            Explore the Tsiolkovsky rocket equation, specific impulse (Isp), cryogenic propellants, multi-stage separation, and propulsive booster landings.
+          </p>
+        </div>
+        <a href="member.html" class="btn-primary" style="text-align:center; font-size:12.5px;">Enroll in Track 02</a>
+      </div>
+
+      <div class="track-card">
+        <div>
+          <div class="track-num">MODULE 03 // COS-MOS CORE</div>
+          <h3 style="font-family:var(--font-sub); font-weight:700; font-size:19px; margin-bottom:8px;">Modular Orbital Systems</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">
+            Learn how hexagonal docking nodes, solar power arrays, thermal radiators, and closed-loop life support assemble into scalable stations.
+          </p>
+        </div>
+        <a href="member.html" class="btn-primary" style="text-align:center; font-size:12.5px;">Enroll in Track 03</a>
+      </div>
+
+      <div class="track-card">
+        <div>
+          <div class="track-num">MODULE 04 // OBSERVATION</div>
+          <h3 style="font-family:var(--font-sub); font-weight:700; font-size:19px; margin-bottom:8px;">Astrophysics &amp; Deep Space</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">
+            Study stellar evolution, infrared space telescopes, exoplanet transit detection, and planetary science across Mars and the outer Solar System.
+          </p>
+        </div>
+        <a href="member.html" class="btn-primary" style="text-align:center; font-size:12.5px;">Enroll in Track 04</a>
+      </div>
+    </div>
+
+    <div class="lab-box" id="orbital-lab">
+      <div>
+        <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan);">INTERACTIVE SIMULATION LAB</div>
+        <h2 style="font-family:var(--font-title); font-size:20px; font-weight:400; margin:6px 0 12px;">ORBITAL VELOCITY &amp; PERIOD CALCULATOR</h2>
+        <p style="font-size:14px; color:var(--text-muted); margin-bottom:18px;">
+          Adjust the orbital altitude above Earth’s surface (<code>R_earth = 6,371 km</code>) to compute the exact circular orbital speed <code>v = &radic;(GM / r)</code> and orbital period.
+        </p>
+
+        <label style="font-family:var(--font-mono); font-size:12px; color:var(--cyan);">ORBITAL ALTITUDE: <span id="alt-display">408</span> km (ISS ~408 km | GEO = 35,786 km)</label>
+        <input type="range" id="alt-slider" min="200" max="36000" value="408" style="width:100%; margin:12px 0 18px;" />
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-primary" style="font-size:12px; padding:8px 14px;" onclick="setPresetAlt(408)">ISS (408 km)</button>
+          <button class="btn-primary" style="font-size:12px; padding:8px 14px;" onclick="setPresetAlt(550)">Starlink LEO (550 km)</button>
+          <button class="btn-primary" style="font-size:12px; padding:8px 14px;" onclick="setPresetAlt(35786)">Geostationary (35,786 km)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="stat-readout">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">REQUIRED ORBITAL VELOCITY</div>
+          <div id="vel-out" style="font-family:var(--font-display); font-size:28px; color:var(--cyan); font-weight:800;">7.67 km/s</div>
+        </div>
+        <div class="stat-readout">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">ORBITAL PERIOD (ONE FULL REVOLUTION)</div>
+          <div id="per-out" style="font-family:var(--font-display); font-size:24px; color:var(--emerald); font-weight:800;">92.7 minutes</div>
+        </div>
+        <div class="stat-readout" style="margin-bottom:0;">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">ORBITAL REGIME</div>
+          <div id="reg-out" style="font-family:var(--font-sub); font-size:16px; font-weight:700;">Low Earth Orbit (LEO)</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--bg-panel); border:1px solid var(--border); border-radius:16px; padding:28px; margin-top:32px;">
+      <div style="font-family:var(--font-mono); font-size:11px; color:var(--amber);">CADET READINESS CHECK</div>
+      <h3 style="font-family:var(--font-title); font-size:17px; font-weight:400; margin:6px 0 14px;">Why do astronauts float inside the International Space Station?</h3>
+      <button class="quiz-opt" onclick="checkQuiz(false, this)">A) Because Earth’s gravity stops completely above 100 km altitude.</button>
+      <button class="quiz-opt" onclick="checkQuiz(true, this)">B) Because both the astronauts and the station are in continuous free-fall around Earth.</button>
+      <button class="quiz-opt" onclick="checkQuiz(false, this)">C) Because the ISS cabin is filled with anti-gravity magnetic fields.</button>
+      <div id="quiz-feedback" style="margin-top:10px; font-size:13.5px; color:var(--cyan);"></div>
+    </div>
+  </main>
+
+  <footer class="nasa-style-footer">
+    <div class="nasa-footer-grid">
+      <div>
+        <h3 style="font-family:var(--font-sub); font-weight:800; font-size:20px; margin-bottom:10px;">Cosmic Orbital Systems – Modular Space Exploration</h3>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">Training the next generation of orbital engineers, flight directors, and space researchers.</p>
+        <a href="member.html" style="color:var(--cyan); text-decoration:none; font-weight:700;">Join Space Academy →</a>
+      </div>
+      <div class="footer-col">
+        <a href="index.html">Home</a>
+        <a href="news.html">News from COS-MOS EX</a>
+        <a href="academy.html">Space Academy</a>
+      </div>
+      <div class="footer-col">
+        <a href="about.html">About Us</a>
+        <a href="member.html">Membership Portal</a>
+        <a href="admin.html">Admin Command</a>
+      </div>
+      <div class="footer-col">
+        <a href="https://www.nasa.gov" target="_blank" rel="noopener">NASA.gov ↗</a>
+        <a href="https://www.spacex.com" target="_blank" rel="noopener">SpaceX.com ↗</a>
+      </div>
+      <div>
+        <div style="font-family:var(--font-sub); font-weight:700; font-size:14px; color:var(--text-muted); margin-bottom:12px;">Follow COS-MOS EX</div>
+        <div style="display:flex; gap:10px; margin-bottom:14px;">
+          <a href="https://youtube.com/@COS-MOSEX" target="_blank" rel="noopener" class="social-circle-btn">YT</a>
+          <a href="https://instagram.com/cosmosex" target="_blank" rel="noopener" class="social-circle-btn">IG</a>
+          <a href="https://facebook.com/cosmosex" target="_blank" rel="noopener" class="social-circle-btn">FB</a>
+          <a href="https://x.com/COSMOSEX" target="_blank" rel="noopener" class="social-circle-btn">X</a>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:11.5px; color:var(--cyan);">Tel: 0141212913</div>
+      </div>
+    </div>
+    <div style="max-width:1280px; margin:20px auto 0; font-size:12.5px; color:var(--text-muted);">
+      &copy; 2026 COS-MOS EX (Cosmic Orbital Systems – Modular Space Exploration). All Rights Reserved.
+    </div>
+  </footer>
+
+  <script>
+    const GM = 398600.4418;
+    const R_EARTH = 6371;
+
+    function updateOrbitCalc(alt) {
+      document.getElementById('alt-display').textContent = alt.toLocaleString();
+      const r = R_EARTH + Number(alt);
+      const v = Math.sqrt(GM / r);
+      const periodSec = 2 * Math.PI * Math.sqrt(Math.pow(r, 3) / GM);
+      const periodMin = periodSec / 60;
+
+      document.getElementById('vel-out').textContent = v.toFixed(2) + ' km/s';
+      document.getElementById('per-out').textContent = periodMin >= 120
+        ? (periodMin / 60).toFixed(2) + ' hours'
+        : periodMin.toFixed(1) + ' minutes';
+
+      let regime = 'Low Earth Orbit (LEO)';
+      if (alt >= 35500 && alt <= 36000) regime = 'Geostationary Orbit (GEO)';
+      else if (alt > 2000) regime = 'Medium Earth Orbit (MEO)';
+      document.getElementById('reg-out').textContent = regime;
+    }
+
+    const slider = document.getElementById('alt-slider');
+    slider.addEventListener('input', (e) => updateOrbitCalc(e.target.value));
+    window.setPresetAlt = (val) => { slider.value = val; updateOrbitCalc(val); };
+
+    window.checkQuiz = (isCorrect, btn) => {
+      const fb = document.getElementById('quiz-feedback');
+      if (isCorrect) {
+        btn.style.borderColor = 'var(--emerald)';
+        fb.style.color = 'var(--emerald)';
+        fb.textContent = 'Correct! At ~408 km altitude, Earth’s gravity is still ~89% as strong as on the surface—astronauts float because they are in continuous orbital free-fall.';
+      } else {
+        btn.style.borderColor = '#EF4444';
+        fb.style.color = '#F59E0B';
+        fb.textContent = 'Not quite! Gravity still pulls strongly in Low Earth Orbit—try Option B.';
+      }
+    };
+  </script>
+</body>
+</html>

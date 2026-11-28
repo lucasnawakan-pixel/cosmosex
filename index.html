@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COS-MOS EX | Cosmic Orbital Systems – Modular Space Exploration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="cosmosex-shared.js"></script>
+  <style>
+    :root {
+      --bg-void: #050914;
+      --bg-deep: #091122;
+      --bg-panel: #0D162B;
+      --bg-card: #121E38;
+      --cyan: #00D4FF;
+      --cyan-soft: #7CE8FF;
+      --blue: #3B82F6;
+      --emerald: #10B981;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: rgba(0, 212, 255, 0.22);
+      --font-title: 'Orbitron', sans-serif;
+      --font-display: 'Orbitron', sans-serif;
+      --font-sub: 'Exo 2', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.68;
+      overflow-x: hidden;
+    }
+
+    /* TOP TELEMETRY & LIVE NASA / SPACEX UPLINK BAR */
+    .telemetry-bar {
+      background: #03060E;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .uplink-group { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .uplink-group a { color: var(--emerald); text-decoration: none; font-weight: 600; }
+    .uplink-group a:hover { text-decoration: underline; }
+
+    /* HERO SECTION WITH CENTERPIECE CREST & LIVE ROTATING BACKDROP */
+    .hero-section {
+      position: relative;
+      min-height: 88vh;
+      display: flex;
+      align-items: center;
+      padding: 68px 28px;
+      background-color: var(--bg-deep);
+      background-size: cover;
+      background-position: center;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      transition: background-image 1.1s ease-in-out;
+    }
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 75% 48%, rgba(9, 17, 34, 0.55) 0%, rgba(5, 9, 20, 0.94) 70%),
+        linear-gradient(90deg, rgba(5, 9, 20, 0.96) 0%, rgba(5, 9, 20, 0.8) 55%, rgba(5, 9, 20, 0.65) 100%);
+      z-index: 1;
+    }
+
+    .container { position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; width: 100%; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(0, 212, 255, 0.1);
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-family: var(--font-title);
+      font-size: clamp(28px, 4.1vw, 48px);
+      font-weight: 400;
+      line-height: 1.16;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 28px rgba(0, 212, 255, 0.28);
+      margin-bottom: 16px;
+    }
+    .hero-sub { font-size: 16px; color: #CBD5E1; margin-bottom: 28px; line-height: 1.75; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn-primary {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #030712;
+      text-decoration: none;
+      font-family: var(--font-sub);
+      font-weight: 800;
+      font-size: 13.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 13px 24px;
+      border-radius: 8px;
+      transition: transform 0.2s, filter 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+    .btn-outline {
+      display: inline-block;
+      background: rgba(13, 22, 43, 0.85);
+      border: 1px solid rgba(248, 250, 252, 0.38);
+      color: var(--text-main);
+      text-decoration: none;
+      font-family: var(--font-sub);
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 13px 24px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .hero-live-hud {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(0, 212, 255, 0.2);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan-soft);
+    }
+    .hero-dots { display: flex; gap: 8px; align-items: center; }
+    .hero-dot {
+      width: 26px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.25);
+      border: none;
+      cursor: pointer;
+      transition: background 0.25s, width 0.25s;
+    }
+    .hero-dot.active { background: var(--cyan); width: 42px; }
+
+    .crest-showcase {
+      background: radial-gradient(circle at 50% 42%, rgba(0, 212, 255, 0.14), rgba(9, 17, 34, 0.92) 72%);
+      border: 1px solid rgba(0, 212, 255, 0.28);
+      border-radius: 22px;
+      padding: 30px 22px;
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), inset 0 0 40px rgba(0, 212, 255, 0.06);
+    }
+
+    section { padding: 70px 28px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .sec-eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; color: var(--cyan); text-transform: uppercase; margin-bottom: 8px; }
+    .sec-title { font-family: var(--font-title); font-size: clamp(22px, 3vw, 32px); font-weight: 400; letter-spacing: 0.04em; text-shadow: 0 0 22px rgba(0, 212, 255, 0.2); margin-bottom: 10px; }
+    .sec-header-flex { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 30px; }
+
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .filter-btn { background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-muted); padding: 7px 14px; border-radius: 999px; font-family: var(--font-mono); font-size: 11px; cursor: pointer; }
+    .filter-btn.active, .filter-btn:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 212, 255, 0.12); }
+
+    /* LIVE SPACEX LAUNCH & ORBITAL CAMERA GRID */
+    .live-cam-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
+    .live-cam-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s, border-color 0.2s; }
+    .live-cam-card:hover { transform: translateY(-4px); border-color: var(--cyan); }
+    .live-cam-media { position: relative; height: 220px; background: #040812; overflow: hidden; }
+    .live-cam-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+    .live-cam-card:hover .live-cam-media img { transform: scale(1.04); }
+    .live-rec-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(5, 9, 20, 0.85);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: var(--emerald);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); animation: pulseLive 1.5s infinite; }
+    @keyframes pulseLive { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+
+    /* NEWS & UPDATES GRID */
+    .news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+    .news-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s, border-color 0.2s; }
+    .news-card:hover { transform: translateY(-4px); border-color: var(--cyan); }
+    .news-img { width: 100%; height: 215px; object-fit: cover; background: #081024; display: block; }
+    .news-body { padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .source-tag { display: inline-block; font-family: var(--font-mono); font-size: 10.5px; padding: 3px 9px; border-radius: 4px; margin-bottom: 10px; font-weight: 600; }
+    .tag-nasa { background: rgba(59, 130, 246, 0.2); color: #60A5FA; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .tag-spacex { background: rgba(248, 250, 252, 0.12); color: #F8FAFC; border: 1px solid rgba(248, 250, 252, 0.3); }
+    .tag-cosmosex { background: rgba(0, 212, 255, 0.16); color: var(--cyan); border: 1px solid rgba(0, 212, 255, 0.4); }
+    .news-card h3 { font-family: var(--font-sub); font-weight: 700; font-size: 18.5px; line-height: 1.35; margin-bottom: 8px; }
+    .news-card p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px; }
+    .news-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .news-meta a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+
+    /* FEATURE BANNER & IOTD */
+    .feature-banner { position: relative; min-height: 62vh; display: flex; align-items: center; padding: 68px 28px; background-color: var(--bg-deep); background-size: cover; background-position: center; border-bottom: 1px solid var(--border); overflow: hidden; }
+    .iotd-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+    .iotd-grid img { width: 100%; height: 360px; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12); background: #081024; }
+    .missions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .mission-tile { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .mission-tile img { width: 100%; height: 190px; object-fit: cover; background: #081024; display: block; }
+    .mission-tile-body { padding: 18px; }
+
+    @media (max-width: 980px) { .hero-grid, .iotd-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .telemetry-bar { padding: 10px 16px; } section, .hero-section, .feature-banner { padding: 48px 16px; } }
+  </style>
+</head>
+<body>
+
+  <!-- TOP TELEMETRY & DIRECT NASA / SPACEX UPLINK BAR -->
+  <div class="telemetry-bar">
+    <span id="global-ticker-text">COS-MOS EX // DIGITAL ORBITAL INITIATIVE • PHASE 0: PRE-FACILITY DIGITAL FOUNDATION</span>
+    <div class="uplink-group">
+      <span>DIRECT FEEDS:</span>
+      <a href="https://www.nasa.gov/news/all-news/" target="_blank" rel="noopener">NASA.GOV ↗</a>
+      <a href="https://www.spacex.com/launches/" target="_blank" rel="noopener">SPACEX.COM ↗</a>
+      <span id="utc-live" style="color:var(--cyan);">UTC --:--:--</span>
+    </div>
+  </div>
+
+  <!-- SHARED HEADER MOUNTED AUTOMATICALLY -->
+  <div id="cosmosex-header"></div>
+
+  <!-- 1. HERO SECTION WITH CENTERPIECE COS-MOS EX CREST & LIVE SLIDESHOW -->
+  <div class="hero-section" id="hero-banner">
+    <div class="hero-vignette"></div>
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="stage-pill">● PHASE 0 — NEW DIGITAL SPACE INITIATIVE (PRE-FACILITY STAGE)</div>
+          <h1 class="hero-title">EXPLORING THE COSMOS FROM THE GROUND UP</h1>
+          <p class="hero-sub">
+            <strong>COS-MOS EX</strong> (Cosmic Orbital Systems – Modular Space Exploration) is a newly established space exploration initiative building its digital, educational, and crew foundation before constructing physical buildings or flight hardware. Explore live missions from <strong>NASA</strong> and <strong>SpaceX</strong>, train in our <strong>Space Academy</strong>, and chat live with <strong>Cosmo AI</strong>.
+          </p>
+          <div class="btn-row">
+            <a href="news.html" class="btn-primary">News from COS-MOS EX</a>
+            <a href="academy.html" class="btn-outline">Enter Space Academy</a>
+            <a href="member.html" class="btn-outline">Membership Portal</a>
+          </div>
+          <div class="hero-live-hud">
+            <span id="hero-photo-caption">LIVE FEED // SPACEX FALCON 9 ORBITAL LAUNCH</span>
+            <div class="hero-dots" id="hero-dots"></div>
+          </div>
+        </div>
+
+        <!-- EXACT VECTOR MATCH TO UPLOADED COS-MOS EX EMBLEM & WORDMARK -->
+        <div class="crest-showcase" style="background: radial-gradient(circle at 50% 45%, rgba(0, 216, 255, 0.1), #080E1C 72%);">
+          <svg width="100%" height="345" viewBox="0 0 600 515" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="COS-MOS EX Official Emblem">
+            <defs>
+              <linearGradient id="cmxCyanRing" x1="135" y1="150" x2="455" y2="305" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00D8FF"/>
+                <stop offset="50%" stop-color="#22E6FF"/>
+                <stop offset="100%" stop-color="#00B8F0"/>
+              </linearGradient>
+              <linearGradient id="cmxExBlade" x1="484" y1="472" x2="548" y2="421" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00C8F8"/>
+                <stop offset="100%" stop-color="#38F2FF"/>
+              </linearGradient>
+            </defs>
+
+            <!-- 3 FOUR-POINTED SPARKLE STARS -->
+            <!-- Upper-right main star -->
+            <path d="M362 66L365.5 78.5L378 82L365.5 85.5L362 98L358.5 85.5L346 82L358.5 78.5L362 66Z" fill="#CBD5E1"/>
+            <!-- Upper-right secondary star -->
+            <path d="M388 98L390.2 105.8L398 108L390.2 110.2L388 118L385.8 110.2L378 108L385.8 105.8L388 98Z" fill="#CBD5E1"/>
+            <!-- Mid-left star -->
+            <path d="M198 164L200.8 174.2L211 177L200.8 179.8L198 190L195.2 179.8L185 177L195.2 174.2L198 164Z" fill="#CBD5E1"/>
+
+            <!-- BACK HALF OF ORBITAL RINGS (BEHIND SPACEPLANE) -->
+            <!-- Cyan ring top-left & top-right back loops -->
+            <path d="M262 152C204 128 152 132 142 162" stroke="#00C8F8" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M338 148C398 122 446 124 452 152" stroke="#00C8F8" stroke-width="5" stroke-linecap="round"/>
+            <!-- White ribbon top-right & top-left back loops -->
+            <path d="M336 138C396 112 454 114 454 148" stroke="#E2E8F0" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M258 162C204 142 158 150 156 178" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+
+            <!-- EXHAUST STREAKS BELOW SPACEPLANE -->
+            <path d="M286 230L281 304H287L291 230H286Z" fill="#CBE5F6"/>
+            <path d="M297 232L296 314H304L303 232H297Z" fill="#FFFFFF"/>
+            <path d="M309 230L313 304H319L314 230H309Z" fill="#CBE5F6"/>
+
+            <!-- CENTRAL DELTA SPACEPLANE (LEFT WHITE, RIGHT ICE-BLUE SHADING) -->
+            <!-- Left fuselage half -->
+            <path d="M300 50C287 75 283 114 283 224L295 231H300V50Z" fill="#FFFFFF"/>
+            <!-- Right fuselage half -->
+            <path d="M300 50C313 75 317 114 317 224L305 231H300V50Z" fill="#CBE5F6"/>
+            <!-- Aerodynamic dark cockpit visor -->
+            <path d="M289 104Q300 89 311 104Q300 97 289 104Z" fill="#080E1C"/>
+            <!-- Left swept delta wing -->
+            <path d="M283 140L252 214V226L283 209V140Z" fill="#FFFFFF"/>
+            <!-- Right swept delta wing -->
+            <path d="M317 140L348 214V226L317 209V140Z" fill="#CBE5F6"/>
+            <!-- Central vertical tail fin -->
+            <path d="M300 174L295 236H305L300 174Z" fill="#080E1C"/>
+            <path d="M300 180L297.5 234H302.5L300 180Z" fill="#FFFFFF"/>
+
+            <!-- FRONT HALF OF CROSSING ORBITAL RINGS (IN FRONT OF LOWER ROCKET) -->
+            <!-- Cyan ring sweeping top-left -> bottom -> right -->
+            <path d="M142 158C124 186 168 248 266 290C364 332 456 322 456 274C456 248 434 224 396 204L392 210C426 228 444 250 444 272C444 311 362 318 269 279C178 240 140 186 152 162Z" fill="url(#cmxCyanRing)"/>
+
+            <!-- White double-track orbital ribbon sweeping top-right -> bottom -> left -->
+            <path d="M454 146C470 176 422 244 324 290C226 336 134 326 134 276C134 250 156 224 196 202L201 209C166 228 148 250 148 274C148 313 231 320 320 279C410 238 452 178 440 150Z" fill="#FFFFFF"/>
+            <path d="M432 155C442 179 402 235 316 275C230 315 158 308 158 270C158 252 174 232 204 215L207 220C181 235 168 252 168 268C168 298 233 304 312 268C392 231 428 181 420 159Z" fill="#CBE5F6"/>
+
+            <!-- TAPERED PLANETARY HORIZON ARC -->
+            <path d="M140 396Q220 350 300 350V364Q220 364 140 396Z" fill="#FFFFFF"/>
+            <path d="M300 350Q380 350 460 396Q380 364 300 364V350Z" fill="#CBE5F6"/>
+
+            <!-- MODULAR HEXAGONAL SATELLITE CORE (6 RADIAL DOCKING PODS) -->
+            <g>
+              <!-- Radial connecting struts -->
+              <line x1="300" y1="316" x2="300" y2="396" stroke="#CBE5F6" stroke-width="5"/>
+              <line x1="265" y1="336" x2="335" y2="376" stroke="#CBE5F6" stroke-width="5"/>
+              <line x1="265" y1="376" x2="335" y2="336" stroke="#CBE5F6" stroke-width="5"/>
+
+              <!-- Central Hexagon Hub -->
+              <polygon points="300,334 319,345 319,367 300,378 281,367 281,345" fill="#080E1C" stroke="#CBE5F6" stroke-width="4.5"/>
+              <circle cx="300" cy="356" r="8" fill="#080E1C" stroke="#FFFFFF" stroke-width="3.5"/>
+
+              <!-- 6 Outer Modular Docking Pods -->
+              <rect x="292" y="303" width="16" height="16" rx="3.5" fill="#080E1C" stroke="#CBE5F6" stroke-width="3.5"/>
+              <rect x="292" y="393" width="16" height="16" rx="3.5" fill="#080E1C" stroke="#CBE5F6" stroke-width="3.5"/>
+              <rect x="253" y="325" width="16" height="16" rx="3.5" fill="#080E1C" stroke="#CBE5F6" stroke-width="3.5"/>
+              <rect x="331" y="325" width="16" height="16" rx="3.5" fill="#080E1C" stroke="#CBE5F6" stroke-width="3.5"/>
+              <rect x="253" y="371" width="16" height="16" rx="3.5" fill="#080E1C" stroke="#CBE5F6" stroke-width="3.5"/>
+              <rect x="331" y="371" width="16" height="16" rx="3.5" fill="#080E1C" stroke="#CBE5F6" stroke-width="3.5"/>
+            </g>
+
+            <!-- EXACT WORDMARK: WHITE "COS-MOS" + CYAN "EX" WITH EXTENDED SHARP X BLADE -->
+            <text x="234" y="472" text-anchor="middle" fill="#FFFFFF" font-family="'Orbitron', sans-serif" font-weight="900" font-size="45" letter-spacing="2.5">COS-MOS</text>
+
+            <!-- Custom Cyan "E" -->
+            <path d="M430 441Q430 433 439 433H476V441H440V464H476V472H439Q430 472 430 464V441Z" fill="#00D8FF"/>
+            <rect x="444" y="448.5" width="29" height="8" fill="#00D8FF"/>
+
+            <!-- Custom Cyan "X" with razor-sharp extended upper-right trajectory slash -->
+            <path d="M483 433H495.5L538 472H525.5L483 433Z" fill="#00C4F5"/>
+            <path d="M483 472L535 426.5L549 421L541 433L495.5 472H483Z" fill="url(#cmxExBlade)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. LIVE SPACEX LAUNCHES & DEEP SPACE EARTH CAMERA -->
+  <section id="live-imagery">
+    <div class="container">
+      <div class="sec-header-flex">
+        <div>
+          <div class="sec-eyebrow">● LIVE ORBITAL TELEMETRY &amp; MISSION PHOTOGRAPHY</div>
+          <h2 class="sec-title">SPACEX LIVE LAUNCHES &amp; EARTH VIEW</h2>
+        </div>
+        <a href="https://www.spacex.com/launches/" target="_blank" rel="noopener" class="btn-outline" style="padding:9px 16px; font-size:12px;">SpaceX Launch Manifest ↗</a>
+      </div>
+      <div class="live-cam-grid" id="live-spac-grid"></div>
+    </div>
+  </section>
+
+  <!-- 3. LIVE NASA, SPACEX & NEWS FROM COS-MOS EX FEED -->
+  <section id="news-updates">
+    <div class="container">
+      <div class="sec-header-flex">
+        <div>
+          <div class="sec-eyebrow" id="feed-sync-status">● CONNECTED TO NASA.GOV, SPACEX &amp; COS-MOS EX</div>
+          <h2 class="sec-title">LATEST NEWS &amp; UPDATES</h2>
+        </div>
+        <div class="filter-pills">
+          <button class="filter-btn active" onclick="filterNews('ALL', this)">All Updates</button>
+          <button class="filter-btn" onclick="filterNews('COS-MOS EX', this)">COS-MOS EX</button>
+          <button class="filter-btn" onclick="filterNews('NASA', this)">NASA Official</button>
+          <button class="filter-btn" onclick="filterNews('SPACEX', this)">SpaceX Live</button>
+          <a href="news.html" class="filter-btn" style="text-decoration:none; border-color:var(--cyan); color:var(--cyan);">+ Post in News from COS-MOS EX</a>
+        </div>
+      </div>
+      <div class="news-grid" id="news-grid"></div>
+    </div>
+  </section>
+
+  <!-- 4. HUMAN SPACEFLIGHT & ARTEMIS BANNER -->
+  <div class="feature-banner" id="artemis-banner">
+    <div class="hero-vignette"></div>
+    <div class="container">
+      <div style="max-width:680px;">
+        <div class="sec-eyebrow" style="color:#60A5FA;">HUMAN SPACEFLIGHT &amp; DEEP SPACE EXPLORATION</div>
+        <h2 class="hero-title" style="font-size:clamp(26px, 3.8vw, 44px);">RETURNING HUMANITY TO THE MOON &amp; BEYOND</h2>
+        <p class="hero-sub">
+          From NASA’s Artemis deep-space missions to SpaceX’s orbital booster reusability and Starship development, humanity is building a permanent presence beyond Earth.
+        </p>
+        <div class="btn-row">
+          <a href="https://www.nasa.gov/humans-in-space/" target="_blank" rel="noopener" class="btn-primary">Explore NASA Human Spaceflight ↗</a>
+          <a href="https://www.spacex.com/vehicles/starship/" target="_blank" rel="noopener" class="btn-outline">Explore SpaceX Starship ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. NASA IMAGE OF THE DAY -->
+  <section id="iotd">
+    <div class="container">
+      <div class="sec-eyebrow">NASA OBSERVATORY FEATURE</div>
+      <h2 class="sec-title" style="margin-bottom:24px;">IMAGE OF THE DAY</h2>
+      <div class="iotd-grid">
+        <img id="iotd-img" alt="NASA Image of the Day" />
+        <div>
+          <span class="source-tag tag-nasa">NASA • JAMES WEBB SPACE TELESCOPE</span>
+          <h3 id="iotd-title" style="font-family:var(--font-sub); font-weight:700; font-size:24px; margin-bottom:12px;">Deep Infrared Universe Observation</h3>
+          <p id="iotd-desc" style="color:var(--text-muted); font-size:14.5px; margin-bottom:18px;">
+            Captured by NASA’s space observatories, revealing distant galaxies, stellar nurseries, and the structure of our evolving universe in high-resolution infrared and optical wavelengths.
+          </p>
+          <a href="https://www.nasa.gov/image-of-the-day/" target="_blank" rel="noopener" class="btn-outline" style="padding:10px 20px; font-size:12px;">View Official NASA Gallery ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. FEATURED NASA & SPACEX MISSIONS -->
+  <section id="missions" style="border-bottom:none;">
+    <div class="container">
+      <div class="sec-eyebrow">ACTIVE ORBITAL &amp; PLANETARY PROGRAMS</div>
+      <h2 class="sec-title" style="margin-bottom:28px;">FEATURED NASA &amp; SPACEX MISSIONS</h2>
+      <div class="missions-grid" id="missions-grid"></div>
+    </div>
+  </section>
+
+  <!-- SHARED FOOTER MOUNTED AUTOMATICALLY -->
+  <div id="cosmosex-footer"></div>
+
+  <script>
+    setInterval(() => {
+      document.getElementById('utc-live').textContent = 'UTC ' + new Date().toISOString().slice(11, 19);
+    }, 1000);
+
+    function applySiteBanner() {
+      const customBanner = localStorage.getItem('cosmosex_banner_v5');
+      if (customBanner) document.getElementById('global-ticker-text').textContent = customBanner;
+    }
+    applySiteBanner();
+
+    function makeSpaceArt(title, accent = '#00D4FF') {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+        <defs><radialGradient id="g" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#112244"/><stop offset="100%" stop-color="#050914"/></radialGradient></defs>
+        <rect width="900" height="520" fill="url(#g)"/>
+        <circle cx="450" cy="260" r="150" fill="none" stroke="${accent}" stroke-opacity="0.28" stroke-width="2"/>
+        <ellipse cx="450" cy="260" rx="260" ry="75" transform="rotate(-18 450 260)" fill="none" stroke="#3B82F6" stroke-opacity="0.45" stroke-width="2"/>
+        <circle cx="670" cy="185" r="7" fill="${accent}"/>
+        <text x="450" y="255" text-anchor="middle" fill="#F8FAFC" font-family="Audiowide, Orbitron, sans-serif" font-size="21" letter-spacing="2">${title}</text>
+        <text x="450" y="286" text-anchor="middle" fill="${accent}" font-family="monospace" font-size="13" letter-spacing="3">COS-MOS EX • ORBITAL TELEMETRY</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    async function fetchNasaOfficialImage(query, fallbackLabel) {
+      try {
+        const res = await fetch(`https://images-api.nasa.gov/search?q=${encodeURIComponent(query)}&media_type=image&page_size=5`);
+        const data = await res.json();
+        const items = data?.collection?.items || [];
+        for (const it of items) {
+          const href = it?.links?.[0]?.href;
+          if (href && href.startsWith('https://images-assets.nasa.gov/')) {
+            return { url: href, title: it?.data?.[0]?.title || fallbackLabel, desc: (it?.data?.[0]?.description || '').slice(0, 260) };
+          }
+        }
+      } catch (e) {}
+      return { url: makeSpaceArt(fallbackLabel), title: fallbackLabel, desc: '' };
+    }
+
+    let heroSlides = [];
+    let currentHeroIdx = 0;
+    let heroRotateTimer = null;
+
+    function setHeroSlide(index) {
+      if (!heroSlides.length) return;
+      currentHeroIdx = (index + heroSlides.length) % heroSlides.length;
+      const slide = heroSlides[currentHeroIdx];
+      document.getElementById('hero-banner').style.backgroundImage = `url('${slide.url}')`;
+      document.getElementById('hero-photo-caption').textContent = `LIVE VISUAL // ${slide.caption.toUpperCase()}`;
+      document.querySelectorAll('.hero-dot').forEach((d, i) => d.classList.toggle('active', i === currentHeroIdx));
+    }
+
+    function startHeroSlideshow(slides) {
+      heroSlides = slides.filter(s => s && s.url);
+      const customHero = localStorage.getItem('cosmosex_custom_hero_img');
+      if (customHero) heroSlides.unshift({ url: customHero, caption: 'COS-MOS EX FEATURED MISSION VISUAL' });
+      const dotsEl = document.getElementById('hero-dots');
+      dotsEl.innerHTML = heroSlides.map((_, i) => `<button class="hero-dot ${i === 0 ? 'active' : ''}" onclick="setHeroSlide(${i})" aria-label="Slide ${i + 1}"></button>`).join('');
+      setHeroSlide(0);
+      if (heroRotateTimer) clearInterval(heroRotateTimer);
+      heroRotateTimer = setInterval(() => setHeroSlide(currentHeroIdx + 1), 8000);
+    }
+
+    // UPGRADED LAUNCH LIBRARY 2 v2.3.0 ENDPOINT (2026 SCHEMA)
+    async function fetchLiveSpaceXLaunches() {
+      const CACHE_KEY = 'cosmosex_ll2_v230_spacex';
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && Date.now() - cached.ts < 30 * 60 * 1000) return cached.items;
+      try {
+        const res = await fetch('https://ll.thespacedevs.com/2.3.0/launches/?search=SpaceX&limit=4&ordering=-net');
+        if (res.ok) {
+          const data = await res.json();
+          const items = (data.results || []).map(l => {
+            const imgUrl = (l.image && typeof l.image === 'object') ? l.image.image_url : (typeof l.image === 'string' ? l.image : '');
+            return {
+              name: l.name,
+              status: l.status?.abbrev || 'SCHEDULED',
+              pad: l.pad?.location?.name || 'Cape Canaveral / Starbase',
+              net: new Date(l.net).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+              img: imgUrl || makeSpaceArt(l.name, '#00D4FF'),
+              url: 'https://www.spacex.com/launches/'
+            };
+          });
+          if (items.length) {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items }));
+            return items;
+          }
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    // UPGRADED NASA DSCOVR EPIC LIVE EARTH WITH LOCALSTORAGE RESILIENCE CACHE
+    async function fetchLiveDscovrEarth() {
+      const CACHE_KEY = 'cosmosex_epic_earth_cache';
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && Date.now() - cached.ts < 6 * 60 * 60 * 1000) return cached;
+      try {
+        const res = await fetch('https://epic.gsfc.nasa.gov/api/natural');
+        const list = await res.json();
+        if (Array.isArray(list) && list.length) {
+          const latest = list[0];
+          const [datePart] = latest.date.split(' ');
+          const [yyyy, mm, dd] = datePart.split('-');
+          const result = {
+            ts: Date.now(),
+            url: `https://epic.gsfc.nasa.gov/archive/natural/${yyyy}/${mm}/${dd}/jpg/${latest.image}.jpg`,
+            caption: `NASA DSCOVR EPIC • ${latest.date} UTC`
+          };
+          localStorage.setItem(CACHE_KEY, JSON.stringify(result));
+          return result;
+        }
+      } catch (e) {}
+      return cached || null;
+    }
+
+    async function hydrateOfficialVisuals() {
+      const [falconImg, starshipImg, artemisImg, webbImg, dragonImg, marsImg, earthImg, liveLaunches, dscovrEarth] = await Promise.all([
+        fetchNasaOfficialImage('SpaceX Falcon 9 launch', 'SPACEX FALCON 9 ORBITAL LAUNCH'),
+        fetchNasaOfficialImage('SpaceX Starship', 'SPACEX STARSHIP SUPER HEAVY'),
+        fetchNasaOfficialImage('Artemis I SLS launch', 'NASA ARTEMIS DEEP SPACE'),
+        fetchNasaOfficialImage('James Webb Space Telescope deep field', 'NASA JAMES WEBB TELESCOPE'),
+        fetchNasaOfficialImage('SpaceX Crew Dragon International Space Station', 'SPACEX DRAGON & ISS'),
+        fetchNasaOfficialImage('Mars Perseverance rover Jezero', 'NASA MARS PERSEVERANCE'),
+        fetchNasaOfficialImage('Earth from International Space Station', 'NASA EARTH OBSERVATORY'),
+        fetchLiveSpaceXLaunches(),
+        fetchLiveDscovrEarth()
+      ]);
+
+      startHeroSlideshow([
+        { url: liveLaunches[0]?.img || falconImg.url, caption: liveLaunches[0]?.name || 'SpaceX Falcon 9 Orbital Launch' },
+        { url: starshipImg.url, caption: 'SpaceX Starship Heavy-Lift Architecture' },
+        { url: dragonImg.url, caption: 'SpaceX Crew Dragon & ISS Docking' },
+        { url: artemisImg.url, caption: 'NASA Artemis Deep Space Exploration' }
+      ]);
+
+      const liveCards = liveLaunches.slice(0, 3).map(l => `
+        <div class="live-cam-card">
+          <div class="live-cam-media">
+            <span class="live-rec-badge"><span class="live-pulse-dot"></span> ${l.status}</span>
+            <img src="${l.img}" alt="${l.name}" onerror="this.src='${makeSpaceArt(l.name)}'" />
+          </div>
+          <div class="news-body">
+            <div>
+              <span class="source-tag tag-spacex">SPACEX LIVE TELEMETRY</span>
+              <h3>${l.name}</h3>
+              <p>${l.pad}</p>
+            </div>
+            <div class="news-meta">
+              <span>Window: ${l.net}</span>
+              <a href="${l.url}" target="_blank" rel="noopener">Mission Feed ↗</a>
+            </div>
+          </div>
+        </div>
+      `);
+
+      liveCards.push(`
+        <div class="live-cam-card">
+          <div class="live-cam-media">
+            <span class="live-rec-badge"><span class="live-pulse-dot"></span> DSCOVR L1 CAMERA</span>
+            <img src="${dscovrEarth?.url || earthImg.url}" alt="Live Earth View" onerror="this.src='${earthImg.url}'" />
+          </div>
+          <div class="news-body">
+            <div>
+              <span class="source-tag tag-nasa">LIVE EARTH OBSERVATORY</span>
+              <h3>Full-Disc Earth From Lagrange Point 1</h3>
+              <p>${dscovrEarth?.caption || 'Real-time orbital imaging from 1.4 million km away.'}</p>
+            </div>
+            <div class="news-meta">
+              <span>NASA EPIC</span>
+              <a href="https://epic.gsfc.nasa.gov/" target="_blank" rel="noopener">Live Archive ↗</a>
+            </div>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('live-spac-grid').innerHTML = liveCards.join('');
+      document.getElementById('artemis-banner').style.backgroundImage = `url('${artemisImg.url}')`;
+
+      const iotdImg = document.getElementById('iotd-img');
+      iotdImg.src = webbImg.url;
+      iotdImg.onerror = () => { iotdImg.src = makeSpaceArt('NASA OBSERVATORY'); };
+      if (webbImg.title) document.getElementById('iotd-title').textContent = webbImg.title;
+      if (webbImg.desc) document.getElementById('iotd-desc').textContent = webbImg.desc + '...';
+
+      const missions = [
+        { source: 'SPACEX & NASA', tagClass: 'tag-spacex', title: 'Commercial Crew & Dragon ISS', desc: 'Autonomous SpaceX Dragon spacecraft transporting astronauts and research payloads to the International Space Station.', img: dragonImg.url, link: 'https://www.spacex.com/vehicles/dragon/' },
+        { source: 'NASA JPL', tagClass: 'tag-nasa', title: 'Mars Perseverance Rover', desc: 'Exploring Jezero Crater on Mars, studying ancient habitability and collecting rock core samples for return to Earth.', img: marsImg.url, link: 'https://science.nasa.gov/mission/mars-2020-perseverance/' },
+        { source: 'SPACEX', tagClass: 'tag-spacex', title: 'Falcon 9 Orbital Reusability', desc: 'Vertical propulsive booster recovery enabling rapid-cadence orbital deployments and global satellite constellations.', img: falconImg.url, link: 'https://www.spacex.com/vehicles/falcon-9/' },
+        { source: 'NASA EARTH SCIENCE', tagClass: 'tag-nasa', title: 'Earth System Observatory', desc: 'Orbital sensors monitoring Earth’s atmosphere, oceans, climate systems, and surface dynamics from Low Earth Orbit.', img: earthImg.url, link: 'https://science.nasa.gov/earth/' }
+      ];
+
+      document.getElementById('missions-grid').innerHTML = missions.map(m => `
+        <div class="mission-tile">
+          <img src="${m.img}" alt="${m.title}" onerror="this.src='${makeSpaceArt(m.title)}'" />
+          <div class="mission-tile-body">
+            <span class="source-tag ${m.tagClass}">${m.source}</span>
+            <h3 style="font-family:var(--font-sub); font-weight:700; font-size:17.5px; margin-bottom:6px;">${m.title}</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">${m.desc}</p>
+            <a href="${m.link}" target="_blank" rel="noopener" style="font-family:var(--font-mono); font-size:11.5px; color:var(--cyan); text-decoration:none;">Official Mission Page ↗</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const STORAGE_POSTS = 'cosmosex_posts_v5';
+    let liveNasaItems = [];
+    let liveSpacexItems = [];
+    let activeFilter = 'ALL';
+
+    async function syncExternalFeeds() {
+      if (window.CosmoCloud) {
+        const synced = await window.CosmoCloud.pullAll();
+        if (synced) applySiteBanner();
+      }
+      try {
+        const nasaRes = await fetch('https://api.spaceflightnewsapi.net/v4/articles/?search=NASA&limit=4');
+        const nasaData = await nasaRes.json();
+        if (nasaData?.results?.length) {
+          liveNasaItems = nasaData.results.map(art => ({
+            source: 'NASA',
+            tagClass: 'tag-nasa',
+            title: art.title,
+            body: (art.summary || '').slice(0, 175) + '...',
+            date: new Date(art.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            img: art.image_url || makeSpaceArt('NASA OFFICIAL NEWS', '#3B82F6'),
+            url: art.url || 'https://www.nasa.gov/news/all-news/',
+            linkLabel: 'Read Full Release ↗'
+          }));
+        }
+      } catch (e) {}
+
+      try {
+        const sxRes = await fetch('https://api.spaceflightnewsapi.net/v4/articles/?search=SpaceX&limit=4');
+        const sxData = await sxRes.json();
+        if (sxData?.results?.length) {
+          liveSpacexItems = sxData.results.map(art => ({
+            source: 'SPACEX',
+            tagClass: 'tag-spacex',
+            title: art.title,
+            body: (art.summary || '').slice(0, 175) + '...',
+            date: new Date(art.published_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            img: art.image_url || makeSpaceArt('SPACEX MISSION UPDATE', '#F8FAFC'),
+            url: art.url || 'https://www.spacex.com/launches/',
+            linkLabel: 'SpaceX Update ↗'
+          }));
+        }
+      } catch (e) {}
+
+      if (!liveNasaItems.length) {
+        liveNasaItems = [{ source: 'NASA', tagClass: 'tag-nasa', title: 'NASA Advances Artemis Lunar Exploration & Deep Space Architecture', body: 'NASA engineers continue integrated testing of the Space Launch System and Orion spacecraft for deep space missions.', date: 'NASA.gov Official', img: makeSpaceArt('NASA ARTEMIS PROGRAM', '#3B82F6'), url: 'https://www.nasa.gov/missions/artemis/', linkLabel: 'NASA.gov ↗' }];
+      }
+      if (!liveSpacexItems.length) {
+        liveSpacexItems = [{ source: 'SPACEX', tagClass: 'tag-spacex', title: 'SpaceX Falcon 9 & Starship Orbital Launch Operations', body: 'SpaceX continues high-cadence Falcon 9 deployments, Dragon ISS crew rotations, and Starship orbital development.', date: 'SpaceX.com Official', img: makeSpaceArt('SPACEX LAUNCH OPERATIONS', '#F8FAFC'), url: 'https://www.spacex.com/launches/', linkLabel: 'SpaceX.com ↗' }];
+      }
+      renderNews();
+    }
+
+    function getAllNewsItems() {
+      let communityPosts = [];
+      try { communityPosts = JSON.parse(localStorage.getItem(STORAGE_POSTS) || '[]'); } catch (e) {}
+      const formattedCommunity = communityPosts.map(p => ({
+        source: 'COS-MOS EX',
+        tagClass: 'tag-cosmosex',
+        title: p.title,
+        body: p.body,
+        date: `By ${p.author || 'Admin'} • ${p.date}`,
+        img: p.imageUrl || makeSpaceArt('NEWS FROM COS-MOS EX', '#00D4FF'),
+        url: 'news.html',
+        linkLabel: 'Read on News Page →'
+      }));
+
+      const combined = [];
+      const maxLen = Math.max(liveNasaItems.length, liveSpacexItems.length);
+      for (let i = 0; i < maxLen; i++) {
+        if (liveNasaItems[i]) combined.push(liveNasaItems[i]);
+        if (liveSpacexItems[i]) combined.push(liveSpacexItems[i]);
+      }
+      return [...formattedCommunity, ...combined];
+    }
+
+    function renderNews() {
+      const grid = document.getElementById('news-grid');
+      const items = getAllNewsItems().filter(item => activeFilter === 'ALL' || item.source === activeFilter);
+      grid.innerHTML = items.map(item => `
+        <article class="news-card">
+          <img class="news-img" src="${item.img}" alt="${item.title}" onerror="this.src='${makeSpaceArt(item.source)}'" />
+          <div class="news-body">
+            <div>
+              <span class="source-tag ${item.tagClass}">${item.source}</span>
+              <h3>${item.title}</h3>
+              <p>${item.body}</p>
+            </div>
+            <div class="news-meta">
+              <span>${item.date}</span>
+              <a href="${item.url}" ${item.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${item.linkLabel}</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.filterNews = (source, btn) => {
+      activeFilter = source;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderNews();
+    };
+
+    hydrateOfficialVisuals();
+    syncExternalFeeds();
+  </script>
+</body>
+</html>
